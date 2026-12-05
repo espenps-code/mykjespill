@@ -496,6 +496,11 @@ header{background:rgba(255,251,245,.97)}
 .emo.tico{font-size:26px;width:auto;height:46px}
 .tab .ti{filter:drop-shadow(0 2px 1px rgba(58,35,20,.3))}
 @media (max-width:1100px){.tico{width:38px;height:38px}.emo.tico{font-size:22px;height:38px}}
+.ui{width:44px;height:44px;object-fit:contain;display:block}.emo.ui{font-size:30px}
+.card .ie{background:var(--bg2)}
+.gi{width:38px;height:38px;object-fit:contain;display:block}.emo.gi{font-size:24px}
+.h2i{width:44px;height:44px;object-fit:contain;display:inline-block;vertical-align:middle;margin:-6px 4px 0 0}.emo.h2i{width:auto;height:auto;margin:0}
+.h3i{width:30px;height:30px;object-fit:contain;align-self:center}.emo.h3i{width:auto;height:auto}
 
 </style>
 </head>
@@ -562,14 +567,14 @@ const Q = [
   {n:'Mesterklasse',buy:2.2,fair:1.95,rep:1.7,cap:5}
 ];
 const UPG = {
-  ovn:{n:'Julemaskinen',e:'⚙️',d:'Gavene blir raskere ferdige på samlebåndet.',lv:[{n:'Håndsveiv',c:0,v:10},{n:'Tannhjulsmaskin',c:700,v:8},{n:'Dampmaskin',c:2500,v:6},{n:'Tryllemaskin',c:9000,v:4.5},{n:'Turbo-tryllemaskin',c:30000,v:3}],f:v=>v.toString().replace('.',',')+' sek lagetid'},
-  slots:{n:'Plasser på samlebåndet',e:'🎁',d:'Lag flere gaver samtidig.',lv:[{c:0,v:1},{c:500,v:2},{c:2000,v:3},{c:6000,v:4},{c:15000,v:5},{c:40000,v:6}],f:v=>v+(v===1?' plass':' plasser')},
-  sekk:{n:'Nissens sekk',e:'🛍️',d:'Større sekk gir større bonus hver gang sleden drar.',lv:[{c:0,v:4},{c:600,v:6},{c:2500,v:8},{c:8000,v:10},{c:20000,v:12}],f:v=>v+' gaver per tur · '+(15+1.5*(v-4))+' % bonus'},
-  rein:{n:'Reinsdyrene',e:'🦌',d:'Flere reinsdyr gjør at sleden kommer fortere tilbake.',lv:[{n:'Bare Kvikk',c:0,v:18},{n:'Kvikk og Bjelle',c:500,v:14},{n:'Fire reinsdyr',c:2200,v:10},{n:'Seks reinsdyr',c:7000,v:7},{n:'Fullt spann på åtte',c:18000,v:4}],f:v=>v+' sek per tur'},
-  fridge:{n:'Lås på lageret',e:'🔐',d:'Rampete smånisser låner materialer om natten. En bedre lås stopper dem.',lv:[{c:0,v:.25},{c:500,v:.15},{c:1800,v:.08},{c:6000,v:.03},{c:15000,v:0}],f:v=>Math.round(v*100)+' % blir borte per natt'},
-  decor:{n:'Julepynt',e:'🎄',d:'Mer julestemning: flere stjerner per gave, og ønskene haster mindre.',lv:[{c:0,v:0},{c:600,v:1},{c:2000,v:2},{c:6000,v:3},{c:15000,v:4},{c:40000,v:5}],f:v=>'+'+v*8+' % stjerner per gave'},
-  ads:{n:'Ønskemaskinen',e:'📠',d:'En bedre maskin skriver ut flere ønskelapper hver dag.',lv:[{n:'Gammel skrivemaskin',c:0,v:0},{n:'Ny papirrull',c:400,v:1},{n:'Dobbel papirrull',c:1500,v:2},{n:'Messinghorn',c:5000,v:3},{n:'Nordlys-antenne',c:14000,v:4},{n:'Turbo-ønskemaskin',c:40000,v:5}],f:v=>'+'+v*15+' % flere ønskelapper'},
-  quality:{n:'Materialkvalitet',e:'✨',d:'Dyrere materialer, men gavene gir flere stjerner og mer julestemning. Bedre kvalitet trengs for å nå helt til topps.',lv:[{n:'Vanlig',c:0,v:0},{n:'Fin',c:3000,v:1},{n:'Mesterklasse',c:12000,v:2}],f:v=>Q[v].n+' (maks '+String(Q[v].cap).replace('.',',')+' i julestemning)'}
+  ovn:{i:'upg-ovn',n:'Julemaskinen',e:'⚙️',d:'Gavene blir raskere ferdige på samlebåndet.',lv:[{n:'Håndsveiv',c:0,v:10},{n:'Tannhjulsmaskin',c:700,v:8},{n:'Dampmaskin',c:2500,v:6},{n:'Tryllemaskin',c:9000,v:4.5},{n:'Turbo-tryllemaskin',c:30000,v:3}],f:v=>v.toString().replace('.',',')+' sek lagetid'},
+  slots:{i:'upg-slots',n:'Plasser på samlebåndet',e:'🎁',d:'Lag flere gaver samtidig.',lv:[{c:0,v:1},{c:500,v:2},{c:2000,v:3},{c:6000,v:4},{c:15000,v:5},{c:40000,v:6}],f:v=>v+(v===1?' plass':' plasser')},
+  sekk:{i:'sekk',n:'Nissens sekk',e:'🛍️',d:'Større sekk gir større bonus hver gang sleden drar.',lv:[{c:0,v:4},{c:600,v:6},{c:2500,v:8},{c:8000,v:10},{c:20000,v:12}],f:v=>v+' gaver per tur · '+(15+1.5*(v-4))+' % bonus'},
+  rein:{i:'upg-rein',n:'Reinsdyrene',e:'🦌',d:'Flere reinsdyr gjør at sleden kommer fortere tilbake.',lv:[{n:'Bare Kvikk',c:0,v:18},{n:'Kvikk og Bjelle',c:500,v:14},{n:'Fire reinsdyr',c:2200,v:10},{n:'Seks reinsdyr',c:7000,v:7},{n:'Fullt spann på åtte',c:18000,v:4}],f:v=>v+' sek per tur'},
+  fridge:{i:'upg-fridge',n:'Lås på lageret',e:'🔐',d:'Rampete smånisser låner materialer om natten. En bedre lås stopper dem.',lv:[{c:0,v:.25},{c:500,v:.15},{c:1800,v:.08},{c:6000,v:.03},{c:15000,v:0}],f:v=>Math.round(v*100)+' % blir borte per natt'},
+  decor:{i:'upg-decor',n:'Julepynt',e:'🎄',d:'Mer julestemning: flere stjerner per gave, og ønskene haster mindre.',lv:[{c:0,v:0},{c:600,v:1},{c:2000,v:2},{c:6000,v:3},{c:15000,v:4},{c:40000,v:5}],f:v=>'+'+v*8+' % stjerner per gave'},
+  ads:{i:'onskemaskin',n:'Ønskemaskinen',e:'📠',d:'En bedre maskin skriver ut flere ønskelapper hver dag.',lv:[{n:'Gammel skrivemaskin',c:0,v:0},{n:'Ny papirrull',c:400,v:1},{n:'Dobbel papirrull',c:1500,v:2},{n:'Messinghorn',c:5000,v:3},{n:'Nordlys-antenne',c:14000,v:4},{n:'Turbo-ønskemaskin',c:40000,v:5}],f:v=>'+'+v*15+' % flere ønskelapper'},
+  quality:{i:'upg-quality',n:'Materialkvalitet',e:'✨',d:'Dyrere materialer, men gavene gir flere stjerner og mer julestemning. Bedre kvalitet trengs for å nå helt til topps.',lv:[{n:'Vanlig',c:0,v:0},{n:'Fin',c:3000,v:1},{n:'Mesterklasse',c:12000,v:2}],f:v=>'maks '+String(Q[v].cap).replace('.',',')+' i julestemning'}
 };
 const ROLES = {
   post:{n:'Postnisse',e:'📜',w:90,d:'River av ønskelappene fra Ønskemaskinen automatisk.'},
@@ -1366,7 +1371,7 @@ function updateBars(){
   const sb=document.getElementById('sackbar');if(sb&&D.sled&&D.sled.away>0)sb.style.width=((1-D.sled.away/D.sled.max)*100)+'%';
 }
 function renderShop(){
-  let h=`<h2>📦 Materialer</h2><p class="lead">Materialene kjøpes i sett (ett sett = nok til én gave). Kvalitet: <b>${qual().n}</b>. Borte per natt: <b>${pct(spoil())}</b> – rampete smånisser låner litt hver natt hvis lageret ikke er låst.</p>`;
+  let h=`<h2>${pic('meny-shop','h2i','📦')} Materialer</h2><p class="lead">Materialene kjøpes i sett (ett sett = nok til én gave). Kvalitet: <b>${qual().n}</b>. Borte per natt: <b>${pct(spoil())}</b> – rampete smånisser låner litt hver natt hvis lageret ikke er låst.</p>`;
   if(!staffOf('lager').length)h+=`<div class="hint">💡 Ansetter du en lagernisse, fylles lageret opp automatisk hver morgen – og du får rabatt.</div>`;
   else h+=`<div class="hint">📦 Lagernissen fyller opp til målene du setter her, hver morgen (så langt julestjernene rekker).</div>`;
   h+='<div class="grid">';
@@ -1382,7 +1387,7 @@ function renderShop(){
   return h+'</div>';
 }
 function renderMenu(){
-  let h=`<h2>🎁 Gavekatalog</h2><p class="lead">Her ser du gavene verkstedet kan lage. Materialkostnad er hva materialene til én gave koster deg. Fortjenesten er det du sitter igjen med per gave – før lønn, ved og lys.</p>`;
+  let h=`<h2>${pic('meny-menu','h2i','🎁')} Gavekatalog</h2><p class="lead">Her ser du gavene verkstedet kan lage. Materialkostnad er hva materialene til én gave koster deg. Fortjenesten er det du sitter igjen med per gave – før lønn, ved og lys.</p>`;
   h+=`<div class="hint">💡 Dyrere gaver gir flere stjerner, men trenger flere materialer og tar lengre tid å lage. Mer julestemning, julepynt og bedre materialer gjør at hver gave gir flere stjerner.</div>`;
   h+=`<div style="overflow-x:auto"><table><tr><th>Gave</th><th>Materialer</th><th class="num">Kostnad</th><th class="num">Gir</th><th class="num">Fortjeneste</th><th>Sist</th></tr>`;
   const stats=D?D.rec:S.lastRec||{};
@@ -1404,7 +1409,7 @@ function renderMenu(){
 function skillStars(n){return '<span class="stars">'+'★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span></span>';}
 function renderStaff(){
   const cap=LEVELS[S.level].staff;
-  let h=`<h2>🧝 Nisser</h2><p class="lead">Du har plass til <b>${cap}</b> ${cap===1?'nisse':'nisser'} i ${LEVELS[S.level].n}. Lønn betales ved stengetid hver dag: <b>${fmt(wagesTotal())}</b> totalt.</p>`;
+  let h=`<h2>${pic('meny-staff','h2i','🧝')} Nisser</h2><p class="lead">Du har plass til <b>${cap}</b> ${cap===1?'nisse':'nisser'} i ${LEVELS[S.level].n}. Lønn betales ved stengetid hver dag: <b>${fmt(wagesTotal())}</b> totalt.</p>`;
   h+='<div class="grid">';
   if(!S.staff.length)h+=`<div class="card small">Ingen nisser ennå. Velg blant søkerne under.</div>`;
   S.staff.forEach(s=>{
@@ -1419,7 +1424,7 @@ function renderStaff(){
   return h;
 }
 function renderUpg(){
-  let h=`<h2>🛠️ Oppgrader</h2><p class="lead">Oppgraderinger koster julestjerner nå, men kan gi flere stjerner senere. Det kalles en <b>investering</b>.</p>`;
+  let h=`<h2>${pic('meny-upg','h2i','🛠️')} Oppgrader</h2><p class="lead">Oppgraderinger koster julestjerner nå, men kan gi flere stjerner senere. Det kalles en <b>investering</b>.</p>`;
   const L=LEVELS[S.level],N=LEVELS[S.level+1];
   h+=`<div class="card" style="margin-bottom:12px"><div class="lvlrow">${lvlImg(S.level)}<div><h3>Verkstedet: ${L.n}</h3><div class="small">Ved og lys ${fmt(L.rent)}/dag · plass til ${L.staff} ${L.staff===1?'nisse':'nisser'} og ${L.queue} ønskelapper om gangen</div></div>${N?`<div style="font-size:30px">➜</div>${lvlImg(S.level+1)}`:''}</div>`;
   if(N)h+=`<p><b>Neste: ${N.n}</b> – ved og lys ${fmt(N.rent)}/dag, ${N.staff} nisser, ${N.queue} ønskelapper om gangen og flere ønsker per dag.</p><button class="primary" data-act="level" ${S.money<N.c?'disabled':''}>Flytt dit: ${fmt(N.c)}</button>`;
@@ -1427,7 +1432,7 @@ function renderUpg(){
   h+='</div><div class="grid">';
   for(const key in UPG){
     const u=UPG[key],cur=S.upg[key],L1=u.lv[cur],N1=u.lv[cur+1];
-    h+=`<div class="card"><div class="row"><span class="ie">${u.e}</span><div><b>${u.n}</b><div class="small">${u.d}</div></div></div><div style="margin:6px 0">Nå: ${L1.n?'<b>'+L1.n+'</b> – ':''}${u.f(L1.v)}</div>`;
+    h+=`<div class="card"><div class="row"><span class="ie">${pic(u.i,'ui',u.e)}</span><div><b>${u.n}</b><div class="small">${u.d}</div></div></div><div style="margin:6px 0">Nå: ${L1.n?'<b>'+L1.n+'</b> – ':''}${u.f(L1.v)}</div>`;
     if(N1)h+=`<div class="small">Neste: ${N1.n?N1.n+' – ':''}${u.f(N1.v)}</div><button class="primary small" style="margin-top:6px" data-act="upg" data-k="${key}" ${S.money<N1.c?'disabled':''}>Kjøp: ${fmt(N1.c)}</button>`;
     else h+=`<span class="pill">Maks nivå</span>`;
     h+='</div>';
@@ -1436,9 +1441,10 @@ function renderUpg(){
 }
 function renderGoals(){
   const done=GOALS.filter((g,i)=>S.goals[i]).length;
-  let h=`<h2>🏆 Mål</h2><p class="lead">Fullfør alle målene, så blir det julaften og du kan starte en ny jul med bonuser. Du har klart <b>${done} av ${GOALS.length}</b>.</p>`;
+  let h=`<h2>${pic('meny-goals','h2i','🏆')} Mål</h2><p class="lead">Fullfør alle målene, så blir det julaften og du kan starte en ny jul med bonuser. Du har klart <b>${done} av ${GOALS.length}</b>.</p>`;
   if(allGoalsDone())h+=`<div class="hint" style="text-align:center"><b>Alle mål er nådd!</b> Du kan spille videre så lenge du vil, eller la det bli julaften.<br><button class="go big" style="margin-top:8px" data-act="rebirth">🎄 Julaften! (+${lpGain()} NP)</button></div>`;
   const GICO=['🎁','📦','🧝','⭐','📖','🏠','♥','🎓','👥','🛷','💫','✨','⭐','🎅','🏰','🧵','🔓','💎','❤️','🏭'];
+  const GIMG=['mal-pakke','sekk','meny-staff','mal-stjerne','meny-menu','bygg-1','mal-hjerte','mal-kurs','ansatt-pakker','slede','mal-stjerner','mat-stoff','meny-books','nissen','bygg-3','upg-quality','gave-stjernelykt','mal-skatt','upg-decor','bygg-4'];
   const nextI=GOALS.findIndex((g,i)=>!S.goals[i]);
   h+=`<div class="goalsum"><div class="gbar"><i style="width:${done/GOALS.length*100}%"></i></div><b>${done} / ${GOALS.length}</b></div><div class="goalgrid">`;
   GOALS.forEach((g,i)=>{
@@ -1450,14 +1456,14 @@ function renderGoals(){
     else prog=`${Math.min(cur,tgt)} / ${tgt}`;
     const cls=ok?'done':(i===nextI?'next':(nextI>=0&&i>nextI+3?'locked':''));
     const name=g.n.replace(/[0-9][0-9 ]*[0-9]|[0-9]/,m=>g.sc?Math.round(parseInt(m.replace(/ /g,''))*scaleM()).toLocaleString('nb-NO'):m);
-    h+=`<div class="gcard ${cls}"><div class="gico">${GICO[i]||'🏆'}</div><div class="gname">${name}</div>`;
+    h+=`<div class="gcard ${cls}"><div class="gico">${pic(GIMG[i],'gi',GICO[i]||'🏆')}</div><div class="gname">${name}</div>`;
     if(ok)h+=`<div class="gprog">Fullført!</div>`;
     else if(prog)h+=`<div class="gprog">${prog}</div><div class="gbar"><i style="width:${clamp(cur/tgt,0,1)*100}%"></i></div>`;
     else h+=`<div class="gprog">${i===nextI?'Neste mål':'Ikke nådd ennå'}</div>`;
     h+=`<div class="gfoot"><span class="gnum">${i===nextI&&!ok?'▶ Neste':'#'+(i+1)}</span><span class="pill">+${fmt(goalReward(g))}</span></div></div>`;
   });
   h+='</div>';
-  h+=`<h3 style="margin-top:18px">🌌 Nordlysbonuser <span class="small">– du har ${META.lp} NP · jul nr. ${META.rebirths+1}</span></h3><p class="small">Nordlyspoeng får du hver gang det blir julaften. Bonusene varer for alltid.</p><div class="grid">`;
+  h+=`<h3 style="margin-top:18px">${pic('nordlys','h3i','🌌')} Nordlysbonuser <span class="small">– du har ${META.lp} NP · jul nr. ${META.rebirths+1}</span></h3><p class="small">Nordlyspoeng får du hver gang det blir julaften. Bonusene varer for alltid.</p><div class="grid">`;
   PERKS.forEach(p=>{
     const lv=perk(p.id);
     h+=`<div class="card"><b>${p.n}</b> <span class="pill">${lv}/${p.max}</span><div class="small">${p.d}</div>${lv<p.max?`<button class="small" style="margin-top:6px" data-act="perk" data-id="${p.id}" ${META.lp<perkCost(p)?'disabled':''}>Kjøp: ${perkCost(p)} NP</button>`:'<span class="pill">Maks</span>'}</div>`;
@@ -1500,7 +1506,7 @@ function reportHTML(r,withBtn){
   return h;
 }
 function renderBooks(){
-  let h=`<h2>📒 Regnskap</h2>`;
+  let h=`<h2>${pic('meny-books','h2i','📒')} Regnskap</h2>`;
   if(D){const t=D.today;h+=`<div class="card" style="margin-bottom:12px"><b>I dag så langt:</b> ${t.served} gaver levert, tjent ${fmt(t.revenue+t.tips+t.bonus)}, materialer brukt ${fmt(t.cogs)}.</div>`;}
   if(S.lastReport)h+=`<div class="card" style="margin-bottom:12px">${reportHTML(S.lastReport,false)}</div>`;
   else h+=`<p class="lead">Regnskapet for første dag kommer når verkstedet stenger.</p>`;
@@ -1713,7 +1719,7 @@ function gameAct(pid,act,ds){
 }
 const GAME_ACTS={cust:1,ing:1,oven:1,trash:1,wrap:1,serve:1,toss:1,grot:1};
 function renderFriends(){
-  let h=`<h2>👫 Venner</h2><p class="lead">Inviter opptil ${MAX_FRIENDS} venner til å jobbe som nisser i verkstedet ditt. De får hver sin verkstedbenk og kan rive av ønskelapper, lage gaver, pakke dem inn og legge dem i sekken fra sin egen skjerm. Du er sjefen: du bestemmer innkjøp, gavekatalog og oppgraderinger.</p>`;
+  let h=`<h2>${pic('meny-friends','h2i','👫')} Venner</h2><p class="lead">Inviter opptil ${MAX_FRIENDS} venner til å jobbe som nisser i verkstedet ditt. De får hver sin verkstedbenk og kan rive av ønskelapper, lage gaver, pakke dem inn og legge dem i sekken fra sin egen skjerm. Du er sjefen: du bestemmer innkjøp, gavekatalog og oppgraderinger.</p>`;
   const nameField=`<label class="mp-label">Navnet ditt<input type="text" id="mpName" class="mp-input" maxlength="12" placeholder="F.eks. Ola" autocomplete="off" spellcheck="false" data-name="1" value="${esc(myName())}"></label>`;
   if(!isHost()){
     h+=`<div class="grid mp-grid"><div class="card"><h3>👑 Inviter til ditt verksted</h3>${nameField}<p class="small">Du får en romkode som vennene skriver inn. Bruk bare fornavn eller kallenavn.</p><button class="go" data-act="mphost">👫 Lag rom</button></div>`;
@@ -1897,7 +1903,7 @@ function loop(now){
 })();
 
 /* ================= START ================= */
-['sekk','slede','grot','onskemaskin','nissen',...TABS.map(t=>'meny-'+t[0]),...Object.keys(ING).map(k=>'mat-'+k),...RECIPES.map(r=>'gave-'+r.id),...Object.keys(ROLES).map(r=>'ansatt-'+r),...CUSTS.map(c=>'gjest-'+c)].forEach(f=>{const i=new Image();i.src=IMG+f+'.webp';});
+['sekk','slede','grot','onskemaskin','nissen',...TABS.map(t=>'meny-'+t[0]),'nordlys','mal-pakke','mal-stjerne','mal-hjerte','mal-kurs','mal-stjerner','mal-skatt',...Object.values(UPG).map(u=>u.i),...Object.keys(ING).map(k=>'mat-'+k),...RECIPES.map(r=>'gave-'+r.id),...Object.keys(ROLES).map(r=>'ansatt-'+r),...CUSTS.map(c=>'gjest-'+c)].forEach(f=>{const i=new Image();i.src=IMG+f+'.webp';});
 if(!load()){META=defaultMeta();S=newRun();genPool();}
 else{if(S.phase==='open'){S.phase='prep';}else if(S.phase==='report'){nextDayFromLoad();}if(!S.pool)genPool();}
 renderAll();
