@@ -1350,7 +1350,7 @@ function renderPlay(){
     h+=`</div>`;
   }
   const t=D.today;
-  h+=`<div class="card" style="margin-top:8px"><b>I dag så langt</b><div class="small">Levert: ${t.served} gaver · Tjent: ${fmt(t.revenue+t.tips+t.bonus)}</div><div class="small">Fulle sekker: ${t.trips} · Rakk ikke: ${t.angry} · Feilpakket: ${t.miswrap}</div></div></div>`;
+  h+=`<div class="card" style="margin-top:8px"><b>I dag så langt</b><div class="small">Levert: ${t.served} ${t.served===1?'gave':'gaver'} · Tjent: ${fmt(t.revenue+t.tips+t.bonus)}</div><div class="small">Fulle sekker: ${t.trips} · Rakk ikke: ${t.angry} · Feilpakket: ${t.miswrap}</div></div></div>`;
   h+='</div></div></div>';
   return h;
 }
@@ -1507,7 +1507,7 @@ function reportHTML(r,withBtn){
 }
 function renderBooks(){
   let h=`<h2>${pic('meny-books','h2i','📒')} Regnskap</h2>`;
-  if(D){const t=D.today;h+=`<div class="card" style="margin-bottom:12px"><b>I dag så langt:</b> ${t.served} gaver levert, tjent ${fmt(t.revenue+t.tips+t.bonus)}, materialer brukt ${fmt(t.cogs)}.</div>`;}
+  if(D){const t=D.today;h+=`<div class="card" style="margin-bottom:12px"><b>I dag så langt:</b> ${t.served} ${t.served===1?'gave':'gaver'} levert, tjent ${fmt(t.revenue+t.tips+t.bonus)}, materialer brukt ${fmt(t.cogs)}.</div>`;}
   if(S.lastReport)h+=`<div class="card" style="margin-bottom:12px">${reportHTML(S.lastReport,false)}</div>`;
   else h+=`<p class="lead">Regnskapet for første dag kommer når verkstedet stenger.</p>`;
   if(S.history.length){
