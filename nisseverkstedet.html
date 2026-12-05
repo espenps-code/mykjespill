@@ -492,6 +492,10 @@ footer>button:hover:not(:disabled){background:rgba(255,255,255,.14);box-shadow:i
  .xcard{padding:4px 8px}.ximg{width:40px;height:40px}
 }
 header{background:rgba(255,251,245,.97)}
+.tico{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto}
+.emo.tico{font-size:26px;width:auto;height:46px}
+.tab .ti{filter:drop-shadow(0 2px 1px rgba(58,35,20,.3))}
+@media (max-width:1100px){.tico{width:38px;height:38px}.emo.tico{font-size:22px;height:38px}}
 
 </style>
 </head>
@@ -1213,7 +1217,7 @@ function renderNav(){
   const nav=document.getElementById('nav');
   if(isGuest()){nav.style.display='none';nav.innerHTML='';return;}
   nav.style.display='';
-  nav.innerHTML=TABS.map(([id,n])=>`<button class="tab ${UI.tab===id?'act':''}" data-act="tab" data-v="${id}">${(([i,...r])=>`<span class="ti">${i}</span><span class="tl">${r.join(' ')}</span>`)(n.split(' '))}${id==='goals'&&allGoalsDone()?'<span class="badge">!</span>':''}${id==='friends'&&isHost()&&friendCount()?`<span class="badge">${friendCount()}</span>`:''}</button>`).join('');
+  nav.innerHTML=TABS.map(([id,n])=>`<button class="tab ${UI.tab===id?'act':''}" data-act="tab" data-v="${id}">${(([i,...r])=>`<span class="ti">${pic('meny-'+id,'tico',i)}</span><span class="tl">${r.join(' ')}</span>`)(n.split(' '))}${id==='goals'&&allGoalsDone()?'<span class="badge">!</span>':''}${id==='friends'&&isHost()&&friendCount()?`<span class="badge">${friendCount()}</span>`:''}</button>`).join('');
 }
 function renderView(){
   const v=document.getElementById('view');
@@ -1893,7 +1897,7 @@ function loop(now){
 })();
 
 /* ================= START ================= */
-['sekk','slede','grot','onskemaskin','nissen',...Object.keys(ING).map(k=>'mat-'+k),...RECIPES.map(r=>'gave-'+r.id),...Object.keys(ROLES).map(r=>'ansatt-'+r),...CUSTS.map(c=>'gjest-'+c)].forEach(f=>{const i=new Image();i.src=IMG+f+'.webp';});
+['sekk','slede','grot','onskemaskin','nissen',...TABS.map(t=>'meny-'+t[0]),...Object.keys(ING).map(k=>'mat-'+k),...RECIPES.map(r=>'gave-'+r.id),...Object.keys(ROLES).map(r=>'ansatt-'+r),...CUSTS.map(c=>'gjest-'+c)].forEach(f=>{const i=new Image();i.src=IMG+f+'.webp';});
 if(!load()){META=defaultMeta();S=newRun();genPool();}
 else{if(S.phase==='open'){S.phase='prep';}else if(S.phase==='report'){nextDayFromLoad();}if(!S.pool)genPool();}
 renderAll();
