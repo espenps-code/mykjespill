@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyslenka</title>
+<meta name="description" content="Julespill: vri ledningsbitene på juletreet til hver eneste lyspære får strøm fra kontakten. Tre størrelser, og nytt tre hver gang.">
+<link rel="canonical" href="https://www.mykjespill.no/lyslenka.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1235">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.mykjespill.no/lyslenka.html">
+<meta property="og:title" content="Lyslenka">
+<meta property="og:description" content="Julespill: vri ledningsbitene på juletreet til hver eneste lyspære får strøm fra kontakten. Tre størrelser, og nytt tre hver gang.">
+<meta property="og:image" content="https://www.mykjespill.no/deling/lyslenka.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="nb_NO">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Skriftene ligger i lyslenka/fonts/, så ingenting hentes fra andre nettsteder. */
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(lyslenka/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(lyslenka/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(lyslenka/fonts/baloo-2-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(lyslenka/fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+/* Én visuell verden: papirklipp i vinternatt. Startmeny som kort over tittelbildet, spillet med treet midt på. */
+:root{
+  color-scheme:dark;
+  --natt:#0b1235; --natt2:#1c2658; --sno:#eef3fc; --dempet:#dbe4fb; --flamme:#ffc93c; --rod:#c8102e;
+  --gran:#17603a; --gran2:#1d7245; --ledning:#6f8f7c;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(var(--natt),var(--natt2)) fixed;color:var(--sno);font-family:var(--body);font-size:18px;min-height:100vh}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ark{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#start{background:linear-gradient(rgba(11,18,53,0) 250px,var(--natt) 400px),url(lyslenka/tittel.jpg) 22% 0/auto 420px no-repeat,var(--natt);align-items:flex-start}
+#start .kort{margin-top:330px}
+@media (min-width:900px){
+  #start{background:linear-gradient(90deg,rgba(7,11,38,0) 48%,rgba(7,11,38,.5)),url(lyslenka/tittel.jpg) center/cover no-repeat var(--natt);align-items:center;justify-content:flex-end;padding:16px 5vw 18vh}
+  #start .kort{margin-top:50px}
+}
+.kort{position:relative;background:var(--natt2);border:3px solid var(--flamme);border-radius:26px;padding:62px 22px 22px;max-width:470px;width:100%;text-align:center;
+  box-shadow:0 0 0 6px rgba(255,201,60,.14),0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:12px}
+.lenke-pynt{position:absolute;left:50%;top:-50px;width:250px;margin-left:-125px}
+.lenke-pynt .p{animation:glod 1.4s ease-in-out infinite alternate}
+.lenke-pynt .p:nth-child(even){animation-delay:.7s}
+@keyframes glod{from{opacity:1}to{opacity:.7}}
+.kort h1,.kort h2,.stor{font-family:var(--display);font-weight:800;line-height:1.05}
+.kort h1{margin:0;font-size:clamp(44px,9vw,58px);color:var(--flamme);letter-spacing:.5px}
+.kort h2{margin:0;font-size:34px;color:var(--flamme)}
+.band{display:flex;align-items:center;width:62%}
+.band i{width:14px;height:14px;border-radius:50%;background:var(--rod)}
+.band b{flex:1;height:8px;background:var(--rod)}
+.kort p{margin:0;line-height:1.4}
+.kort .slik{font-size:16px;color:var(--dempet)}
+.kort .slik b{color:var(--flamme)}
+.niva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.niva button{min-height:62px;padding:8px 4px;border-radius:16px;border:2px solid rgba(255,201,60,.55);background:var(--natt);color:var(--sno);font-family:var(--display);font-weight:700;font-size:clamp(16px,4.4vw,19px);line-height:1.1}
+.niva small{display:block;margin-top:3px;font-family:var(--body);font-weight:400;font-size:14px}
+.niva button[aria-checked="true"]{background:var(--flamme);border-color:var(--flamme);color:var(--natt)}
+.stor{background:var(--rod);border:3px solid var(--flamme);border-radius:999px;padding:10px 34px;font-size:26px;color:#fff;box-shadow:0 5px 0 #7d0a1c;margin-top:4px}
+.stor:active{transform:translateY(3px);box-shadow:0 2px 0 #7d0a1c}
+.beste{font-size:15px;color:var(--dempet);min-height:1.4em}
+.lenke{color:var(--dempet);font-size:15px;min-height:28px;display:inline-flex;align-items:center}
+.lenke:hover{color:#fff}
+</style>
+<div class="ark" id="start">
+  <div class="kort">
+    <svg class="lenke-pynt" viewBox="0 0 260 84" aria-hidden="true">
+      <path d="M10 30 Q70 74 130 44 Q190 74 250 30" fill="none" stroke="#ffc93c" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="2.5"><circle class="p" cx="38" cy="50" r="15" fill="#ff4d5e"/><circle class="p" cx="84" cy="62" r="15" fill="#4db8ff"/><circle class="p" cx="130" cy="46" r="17" fill="#ffd23f"/><circle class="p" cx="176" cy="62" r="15" fill="#ff8ad8"/><circle class="p" cx="222" cy="50" r="15" fill="#ff9a3c"/></g>
+      <g fill="#fff" opacity=".7"><circle cx="33" cy="45" r="4"/><circle cx="79" cy="57" r="4"/><circle cx="124" cy="40" r="4.5"/><circle cx="171" cy="57" r="4"/><circle cx="217" cy="45" r="4"/></g>
+    </svg>
+    <h1>Lyslenka</h1>
+    <div class="band" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p>Vri ledningsbitene til hver eneste lyspære på treet får strøm fra kontakten.</p>
+    <p class="slik"><b>Slik spiller du:</b> trykk på en brikke for å vri den.</p>
+    <div class="niva" role="radiogroup" aria-label="Velg størrelse på treet" id="niva">
+      <button type="button" role="radio" aria-checked="false" data-h="5">Lite tre<small>17 brikker</small></button>
+      <button type="button" role="radio" aria-checked="true" data-h="7">Middels tre<small>31 brikker</small></button>
+      <button type="button" role="radio" aria-checked="false" data-h="9">Stort tre<small>49 brikker</small></button>
+    </div>
+    <button class="stor" id="startknapp" type="button">Tenn treet</button>
+    <p class="beste" id="startbeste"></p>
+    <a class="lenke" href="index.html">← Mykje spill</a>
+  </div>
+</div>
+
+<style>
+#sno{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.bakker{position:fixed;left:-10%;right:-10%;bottom:-70px;height:190px;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 100% at 22% 100%,#2b3b7c 0 99%,transparent 100%),radial-gradient(ellipse 70% 85% at 82% 100%,#243270 0 99%,transparent 100%)}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px 32px;display:flex;flex-direction:column;gap:12px}
+.topp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.topp .navn{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:var(--flamme);margin:0 auto 0 0}
+.knapp{background:var(--natt2);color:var(--sno);border:2px solid rgba(255,201,60,.55);border-radius:999px;padding:7px 16px;font-family:var(--display);font-weight:700;min-height:44px}
+.knapp:hover{border-color:var(--flamme)}
+.knapp.ny{background:var(--rod);border-color:var(--flamme);color:#fff}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.status span{background:var(--natt2);border:2px solid rgba(255,201,60,.3);border-radius:14px;padding:6px 4px;text-align:center;font-size:14px;color:var(--dempet)}
+.status b{display:block;font-family:var(--display);font-size:1.45rem;line-height:1.1;color:var(--flamme)}
+@media (max-width:420px){.status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#melding{min-height:1.5em;margin:0;font-weight:700;color:var(--flamme);text-align:center}
+#seier{margin:26px auto 0;padding-top:56px}
+#seier .valg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+</style>
+<canvas id="sno" aria-hidden="true"></canvas>
+<div class="bakker" aria-hidden="true"></div>
+<main>
+  <div class="topp">
+    <p class="navn">Lyslenka</p>
+    <button class="knapp" id="meny" type="button">Meny</button>
+    <button class="knapp" id="lyd" type="button" aria-pressed="true">Lyd på</button>
+    <button class="knapp ny" id="ny" type="button">Nytt tre</button>
+  </div>
+  <div class="status">
+    <span>Tid<b id="tid">0:00</b></span>
+    <span>Klikk<b id="klikk">0</b></span>
+    <span>Lys tent<b id="lys">0/0</b></span>
+    <span>Brikker med strøm<b id="brikker">0/0</b></span>
+  </div>
+  <p id="melding" aria-live="polite"></p>
+  <div class="kort" id="seier" hidden>
+    <svg class="lenke-pynt" viewBox="0 0 260 84" aria-hidden="true">
+      <path d="M10 30 Q70 74 130 44 Q190 74 250 30" fill="none" stroke="#ffc93c" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="2.5"><circle class="p" cx="38" cy="50" r="15" fill="#ff4d5e"/><circle class="p" cx="84" cy="62" r="15" fill="#4db8ff"/><circle class="p" cx="130" cy="46" r="17" fill="#ffd23f"/><circle class="p" cx="176" cy="62" r="15" fill="#ff8ad8"/><circle class="p" cx="222" cy="50" r="15" fill="#ff9a3c"/></g>
+    </svg>
+    <h2>Treet lyser!</h2>
+    <div class="band" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p id="seiertekst" aria-live="polite"></p>
+    <div class="valg">
+      <button class="stor" id="igjen" type="button">Nytt tre</button>
+      <button class="knapp" id="meny2" type="button">Tilbake til menyen</button>
+    </div>
+  </div>
+
+<style>
+#brett{width:100%;max-height:70vh;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.rute rect{fill:var(--gran);stroke:#0e3d25;stroke-width:2}
+.rute.alt rect{fill:var(--gran2)}
+.rute{cursor:pointer}
+.rute:hover rect{filter:brightness(1.18)}
+.rute:focus-visible{outline:none}
+.rute:focus-visible rect{stroke:#fff;stroke-width:4}
+.brikke{transition:transform .16s ease-out;transform-origin:0 0}
+.ledn{stroke:var(--ledning);stroke-width:8;stroke-linecap:round;fill:none;transition:stroke .15s}
+.midt{fill:var(--ledning);transition:fill .15s}
+.paere{fill:#2f4a3b;stroke:#0e3d25;stroke-width:2;transition:fill .15s}
+.paa .ledn{stroke:var(--flamme)}
+.paa .midt{fill:var(--flamme)}
+.paa .paere{fill:var(--farge);stroke:#fff;filter:drop-shadow(0 0 7px var(--farge))}
+.ferdig .rute{cursor:default}
+.ferdig .paa .paere{animation:blink 1.2s ease-in-out infinite alternate}
+.ferdig .rute:nth-child(odd) .paere{animation-delay:.6s}
+@keyframes blink{from{opacity:1}to{opacity:.55}}
+#stjerne{fill:#8d93a3;stroke:#4a5068;stroke-width:2;transition:fill .3s}
+.ferdig #stjerne{fill:var(--flamme);stroke:#fff;filter:drop-shadow(0 0 12px var(--flamme))}
+.stamme{fill:#6b4423;stroke:#3d2510;stroke-width:2}
+.kilde{stroke:var(--flamme);stroke-width:8;stroke-linecap:round}
+.kontakt{fill:#f4f7ff;stroke:#7a86a8;stroke-width:2}
+.hull{fill:#33405f}
+</style>
+  <svg id="brett" role="group" aria-label="Juletre med ledninger"></svg>
+</main>
+
+<script>
+(function(){
+"use strict";
+var S=60, TOPP=70, BUNN=92, PAD=10;
+var N=1,E=2,SO=4,W=8;
+var DIRS=[[N,-1,0],[E,0,1],[SO,1,0],[W,0,-1]];
+var FARGER=["#ff4d5e","#4db8ff","#ffd23f","#ff8ad8","#7dffb0","#ff9a3c"];
+var NS="http://www.w3.org/2000/svg";
+var brett=document.getElementById("brett"), $=function(id){return document.getElementById(id)};
+var H=7, celler=[], kart={}, rot0, klikk=0, start=0, ur=null, ferdig=false, lydPaa=true, ac=null, forrigeLys=0;
+
+function hw(r){return Math.ceil(r/2)}
+function motsatt(b){return b<3?b<<2:b>>2}
+function vri(m,n){for(var i=0;i<n%4;i++)m=((m<<1)&15)|(m>>3);return m}
+function maske(c){return vri(c.base,c.rot)}
+function bits(m){var n=0;for(;m;m>>=1)n+=m&1;return n}
+function tilf(n){return Math.floor(Math.random()*n)}
+
+function lagNett(){
+  for(var forsok=0;forsok<200;forsok++){
+    celler=[];kart={};
+    for(var r=0;r<H;r++)for(var c=-hw(r);c<=hw(r);c++){var o={r:r,c:c,m:0,inne:false};celler.push(o);kart[r+","+c]=o}
+    rot0=kart[(H-1)+",0"];rot0.m=SO;rot0.inne=true;
+    var tre=[rot0],sist=rot0,ant=1;
+    while(ant<celler.length){
+      var kand=[];
+      var kilder=(Math.random()<0.6&&sist)?[sist]:tre;
+      for(var pass=0;pass<2&&!kand.length;pass++){
+        (pass?tre:kilder).forEach(function(a){
+          if(bits(a.m)>=3)return;
+          DIRS.forEach(function(d){var b=kart[(a.r+d[1])+","+(a.c+d[2])];if(b&&!b.inne)kand.push([a,b,d[0]])});
+        });
+      }
+      if(!kand.length)break;
+      var k=kand[tilf(kand.length)];
+      k[0].m|=k[2];k[1].m|=motsatt(k[2]);k[1].inne=true;tre.push(k[1]);sist=k[1];ant++;
+    }
+    if(ant===celler.length)break;
+  }
+  do{celler.forEach(function(c){c.base=c.m;c.rot=tilf(4);c.paa=false})}while(regnStrom()===celler.length);
+}
+
+function regnStrom(){
+  celler.forEach(function(c){c.paa=false});
+  var n=0;
+  if(maske(rot0)&SO){
+    var ko=[rot0];rot0.paa=true;
+    while(ko.length){
+      var a=ko.pop();n++;var ma=maske(a);
+      DIRS.forEach(function(d){
+        if(!(ma&d[0]))return;
+        var b=kart[(a.r+d[1])+","+(a.c+d[2])];
+        if(b&&!b.paa&&(maske(b)&motsatt(d[0]))){b.paa=true;ko.push(b)}
+      });
+    }
+  }
+  return n;
+}
+
+function el(navn,attr,forelder){var e=document.createElementNS(NS,navn);for(var k in attr)e.setAttribute(k,attr[k]);if(forelder)forelder.appendChild(e);return e}
+
+function tegn(){
+  var bredde=(2*hw(H-1)+1)*S+2*PAD, hoyde=TOPP+H*S+BUNN, midtX=bredde/2;
+  brett.setAttribute("viewBox","0 0 "+bredde+" "+hoyde);
+  brett.textContent="";brett.classList.remove("ferdig");
+  var bunnY=TOPP+H*S;
+  el("rect",{class:"stamme",x:midtX-20,y:bunnY-2,width:40,height:44,rx:4},brett);
+  el("line",{class:"kilde",x1:midtX,y1:bunnY,x2:midtX,y2:bunnY+50},brett);
+  el("rect",{class:"kontakt",x:midtX-26,y:bunnY+46,width:52,height:38,rx:10},brett);
+  el("circle",{class:"hull",cx:midtX-9,cy:bunnY+65,r:4.5},brett);
+  el("circle",{class:"hull",cx:midtX+9,cy:bunnY+65,r:4.5},brett);
+  var p=[];for(var i=0;i<10;i++){var rad=i%2?13:30,v=Math.PI*i/5-Math.PI/2;p.push((midtX+rad*Math.cos(v)).toFixed(1)+","+(TOPP-30+rad*Math.sin(v)).toFixed(1))}
+  el("polygon",{id:"stjerne",points:p.join(" ")},brett);
+  var lag=el("g",{},brett);
+  celler.forEach(function(c,i){
+    var x=PAD+(c.c+hw(H-1))*S, y=TOPP+c.r*S;
+    var g=el("g",{class:"rute"+((c.r+c.c)%2?" alt":""),transform:"translate("+(x+S/2)+","+(y+S/2)+")",tabindex:0,role:"button","aria-label":"Brikke rad "+(c.r+1)+", plass "+(c.c+hw(c.r)+1)},lag);
+    el("rect",{x:-S/2+1,y:-S/2+1,width:S-2,height:S-2,rx:9},g);
+    var b=el("g",{class:"brikke"},g);
+    DIRS.forEach(function(d){if(c.base&d[0])el("line",{class:"ledn",x1:0,y1:0,x2:d[2]*S/2,y2:d[1]*S/2},b)});
+    if(bits(c.base)===1&&c!==rot0){el("circle",{class:"paere",cx:0,cy:0,r:14},b);c.paere=true;g.style.setProperty("--farge",FARGER[i%FARGER.length])}
+    else{el("circle",{class:"midt",cx:0,cy:0,r:6},b);c.paere=false}
+    c.g=g;c.b=b;b.style.transform="rotate("+c.rot*90+"deg)";
+    g.addEventListener("click",function(){trykk(c)});
+    g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();trykk(c)}});
+  });
+}
+
+function oppdater(){
+  var n=regnStrom(),tent=0,alle=0;
+  celler.forEach(function(c){c.g.classList.toggle("paa",c.paa);if(c.paere){alle++;if(c.paa)tent++}});
+  $("lys").textContent=tent+"/"+alle;
+  $("klikk").textContent=klikk;
+  $("brikker").textContent=n+"/"+celler.length;
+  var mangler=celler.length-n;
+  if(!ferdig)$("melding").textContent=(tent===alle&&mangler>0)?"Alle lysene lyser, men "+mangler+(mangler===1?" brikke":" brikker")+" mangler strøm. Se etter grå ledninger.":"";
+  var nye=tent>forrigeLys;forrigeLys=tent;
+  return {alt:n===celler.length,nye:nye};
+}
+
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function sek(){return start?Math.floor((Date.now()-start)/1000):0}
+
+function trykk(c){
+  if(ferdig)return;
+  if(!start){start=Date.now();ur=setInterval(function(){$("tid").textContent=fmt(sek())},500)}
+  c.rot++;klikk++;c.b.style.transform="rotate("+c.rot*90+"deg)";
+  var res=oppdater();
+  if(res.alt){vinn()}else{pip(res.nye?880:420,0.07)}
+}
+
+function beste(h){var b=0;try{b=+localStorage.getItem("lyslenka-beste-"+h)}catch(e){}return b}
+
+function vinn(){
+  ferdig=true;clearInterval(ur);var t=sek();$("tid").textContent=fmt(t);
+  brett.classList.add("ferdig");
+  var tekst="Du brukte "+fmt(t)+" og "+klikk+" klikk.";
+  var gml=beste(H);
+  if(!gml||t<gml){try{localStorage.setItem("lyslenka-beste-"+H,t)}catch(e){}if(gml)tekst+=" Ny beste tid!"}
+  else{tekst+=" Beste tid er "+fmt(gml)+"."}
+  $("melding").textContent="";$("seiertekst").textContent=tekst;$("seier").hidden=false;
+  [523,659,784,1047].forEach(function(f,i){setTimeout(function(){pip(f,0.25)},i*140)});
+}
+
+function pip(frekv,lengde){
+  if(!lydPaa)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type="triangle";o.frequency.value=frekv;g.gain.setValueAtTime(0.12,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+lengde);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+lengde);
+  }catch(e){}
+}
+
+function nytt(){
+  clearInterval(ur);start=0;klikk=0;ferdig=false;forrigeLys=0;
+  $("tid").textContent="0:00";$("melding").textContent="";$("seier").hidden=true;
+  lagNett();tegn();oppdater();
+}
+
+/* Startmeny */
+var nivaer=document.querySelectorAll("#niva button");
+function visStartBeste(){var b=beste(H);$("startbeste").textContent=b?"Beste tid på dette treet: "+fmt(b):""}
+function velgNiva(k){H=+k.dataset.h;Array.prototype.forEach.call(nivaer,function(x){x.setAttribute("aria-checked",x===k)});visStartBeste()}
+Array.prototype.forEach.call(nivaer,function(k){k.addEventListener("click",function(){velgNiva(k)})});
+function tilMeny(){clearInterval(ur);visStartBeste();$("start").hidden=false;$("startknapp").focus()}
+$("startknapp").addEventListener("click",function(){nytt();$("start").hidden=true;pip(660,0.12);$("ny").focus()});
+$("meny").addEventListener("click",tilMeny);
+$("meny2").addEventListener("click",tilMeny);
+$("ny").addEventListener("click",nytt);
+$("igjen").addEventListener("click",nytt);
+$("lyd").addEventListener("click",function(){lydPaa=!lydPaa;this.setAttribute("aria-pressed",lydPaa);this.textContent=lydPaa?"Lyd på":"Lyd av"});
+nytt();visStartBeste();
+
+/* Snø i bakgrunnen */
+var cv=$("sno"),cx=cv.getContext("2d"),fnugg=[],rolig=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+function str(){cv.width=innerWidth;cv.height=innerHeight}
+str();addEventListener("resize",str);
+for(var i=0;i<70;i++)fnugg.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,v:0.0006+Math.random()*0.0012,s:Math.random()*6.28});
+function sno(){
+  cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.75)";
+  fnugg.forEach(function(f){
+    if(!rolig){f.y+=f.v;f.s+=0.01;if(f.y>1){f.y=0;f.x=Math.random()}}
+    cx.beginPath();cx.arc((f.x+Math.sin(f.s)*0.01)*cv.width,f.y*cv.height,f.r,0,6.28);cx.fill();
+  });
+  if(!rolig)requestAnimationFrame(sno);
+}
+sno();
+})();
+</script>
+</body>
+</html>
