@@ -121,6 +121,7 @@ main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 16px
     <p class="navn">Lyslenka</p>
     <button class="knapp" id="meny" type="button">Meny</button>
     <button class="knapp" id="lyd" type="button" aria-pressed="true">Lyd på</button>
+    <button class="knapp" id="musikk" type="button" aria-pressed="true">Musikk på</button>
     <button class="knapp ny" id="ny" type="button">Nytt tre</button>
   </div>
   <div class="status">
@@ -300,7 +301,7 @@ function vinn(){
 function pip(frekv,lengde){
   if(!lydPaa)return;
   try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    lagAc();
     var o=ac.createOscillator(),g=ac.createGain();
     o.type="triangle";o.frequency.value=frekv;g.gain.setValueAtTime(0.12,ac.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+lengde);
@@ -314,13 +315,69 @@ function nytt(){
   lagNett();tegn();oppdater();
 }
 
+/* Julemusikk: spilledåse laget med Web Audio, ingen lydfiler. Fire gamle sanger uten opphavsrett. */
+function lagAc(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+var SANGER=[
+  {navn:"Bjelleklang",takt:0.36,noter:"E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 E4 1 D4 1 D4 1 E4 1 D4 2 G4 2 E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 G4 1 G4 1 F4 1 D4 1 C4 4"},
+  {navn:"We Wish You a Merry Christmas",takt:0.34,noter:"D4 1 G4 1 G4 .5 A4 .5 G4 .5 F#4 .5 E4 1 E4 1 E4 1 A4 1 A4 .5 B4 .5 A4 .5 G4 .5 F#4 1 D4 1 D4 1 B4 1 B4 .5 C5 .5 B4 .5 A4 .5 G4 1 E4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 3"},
+  {navn:"Glade jul",takt:0.30,noter:"G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6"},
+  {navn:"Deck the Halls",takt:0.32,noter:"G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 E4 1.5 D4 .5 C4 1 B3 1 C4 2 G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 E4 1.5 D4 .5 C4 1 B3 1 C4 2 D4 1.5 E4 .5 F4 1 D4 1 E4 1.5 F4 .5 G4 1 D4 1 E4 .5 F#4 .5 G4 1 A4 .5 B4 .5 C5 1 B4 1 A4 1 G4 2 G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 A4 .5 A4 .5 A4 .5 A4 .5 G4 1.5 F4 .5 E4 1 D4 1 C4 2"}
+];
+var TONE={C:0,"C#":1,D:2,"D#":3,E:4,F:5,"F#":6,G:7,"G#":8,A:9,"A#":10,B:11};
+function hz(n){var m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(TONE[m[1]]+12*(+m[2]+1)-69)/12)}
+function les(s){var d=s.trim().split(/\s+/),u=[];for(var i=0;i<d.length;i+=2)u.push([hz(d[i]),+d[i+1]]);return u}
+SANGER.forEach(function(s){s.liste=les(s.noter)});
+var musikkPaa=true,mGain=null,mTimer=null,mSang=0,mNote=0,mTid=0,rekke=[];
+try{if(localStorage.getItem("lyslenka-musikk")==="av")musikkPaa=false}catch(e){}
+function blandRekke(){rekke=SANGER.map(function(_,i){return i});for(var i=rekke.length-1;i>0;i--){var j=tilf(i+1),t=rekke[i];rekke[i]=rekke[j];rekke[j]=t}}
+function lagMusikkGain(){
+  if(mGain)return;
+  mGain=ac.createGain();mGain.gain.value=0.5;
+  var ekko=ac.createDelay(1),tilbake=ac.createGain(),vaat=ac.createGain();
+  ekko.delayTime.value=0.27;tilbake.gain.value=0.28;vaat.gain.value=0.35;
+  mGain.connect(ac.destination);mGain.connect(ekko);ekko.connect(tilbake);tilbake.connect(ekko);ekko.connect(vaat);vaat.connect(ac.destination);
+}
+function dose(f,t,lengde){
+  /* spilledåse/celesta: grunntone + svak overtone, rask anslag og myk utklinging */
+  var g=ac.createGain(),o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();
+  o1.type="sine";o1.frequency.value=f;o2.type="sine";o2.frequency.value=f*2.01;g2.gain.value=0.22;
+  var slutt=t+Math.max(0.5,lengde*1.6);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.11,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,slutt);
+  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(mGain);
+  o1.start(t);o2.start(t);o1.stop(slutt+0.05);o2.stop(slutt+0.05);
+}
+function planlegg(){
+  while(mTid<ac.currentTime+0.4){
+    if(!rekke.length)blandRekke();
+    var sang=SANGER[rekke[mSang%rekke.length]];
+    if(mNote>=sang.liste.length){mNote=0;mSang++;if(mSang>=rekke.length){mSang=0;blandRekke()}mTid+=2.2;continue}
+    var n=sang.liste[mNote++],lengde=n[1]*sang.takt;
+    dose(n[0],mTid,lengde);mTid+=lengde;
+  }
+}
+function startMusikk(){
+  if(!musikkPaa||mTimer)return;
+  try{lagAc();lagMusikkGain();mTid=ac.currentTime+0.15;mTimer=setInterval(planlegg,120);planlegg()}catch(e){}
+}
+function stoppMusikk(){
+  if(mTimer){clearInterval(mTimer);mTimer=null}
+  if(mGain){var g=mGain;mGain=null;try{g.gain.setTargetAtTime(0,ac.currentTime,0.08);setTimeout(function(){g.disconnect()},600)}catch(e){}}
+}
+function visMusikkKnapp(){var k=$("musikk");k.setAttribute("aria-pressed",musikkPaa);k.textContent=musikkPaa?"Musikk på":"Musikk av"}
+$("musikk").addEventListener("click",function(){
+  musikkPaa=!musikkPaa;try{localStorage.setItem("lyslenka-musikk",musikkPaa?"paa":"av")}catch(e){}
+  visMusikkKnapp();if(musikkPaa)startMusikk();else stoppMusikk();
+});
+document.addEventListener("visibilitychange",function(){if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
+visMusikkKnapp();
+
 /* Startmeny */
 var nivaer=document.querySelectorAll("#niva button");
 function visStartBeste(){var b=beste(H);$("startbeste").textContent=b?"Beste tid på dette treet: "+fmt(b):""}
 function velgNiva(k){H=+k.dataset.h;Array.prototype.forEach.call(nivaer,function(x){x.setAttribute("aria-checked",x===k)});visStartBeste()}
 Array.prototype.forEach.call(nivaer,function(k){k.addEventListener("click",function(){velgNiva(k)})});
 function tilMeny(){clearInterval(ur);visStartBeste();$("start").hidden=false;$("startknapp").focus()}
-$("startknapp").addEventListener("click",function(){nytt();$("start").hidden=true;pip(660,0.12);$("ny").focus()});
+$("startknapp").addEventListener("click",function(){nytt();$("start").hidden=true;pip(660,0.12);startMusikk();$("ny").focus()});
 $("meny").addEventListener("click",tilMeny);
 $("meny2").addEventListener("click",tilMeny);
 $("ny").addEventListener("click",nytt);
