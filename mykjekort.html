@@ -257,6 +257,8 @@ button{font:inherit;cursor:pointer}
 .emptypile{width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .09);border:2px dashed rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font:600 1rem 'Fredoka'}
 .idinfo{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .idneed{font-size:.95rem!important}
+.fsdir{font-size:.95rem;color:var(--ink)}
+#table[data-game=storm] .idinfo{align-items:center}
 .burned{color:#fff;font:600 .95rem 'Fredoka';opacity:.9}
 #table[data-game=idiot] #hand{height:calc(var(--ch) * 1.12)}
 #table[data-game=idiot] .tcards:not(.mine) .tslot{width:30px;height:43px}
@@ -363,7 +365,7 @@ const RANK_PLURAL = [null, 'ess', 'toere', 'treere', 'firere', 'femmere', 'sekse
 const isRed = s => s === 'H' || s === 'D';
 
 function code(c) { return c.s + c.r; }
-function parse(cd) { return { s: cd[0], r: +cd.slice(1) }; }
+function parse(cd) { if ('RBGYW'.includes(cd[0])) return { s: cd[0], r: cd.slice(1), fs: true }; return { s: cd[0], r: +cd.slice(1) }; }
 function cardName(c) { if (typeof c === 'string') c = parse(c); return SUIT_NAME[c.s] + ' ' + RANK_NAME[c.r].replace(/e?r$/, '') ; }
 function niceName(c) {
   if (typeof c === 'string') c = parse(c);
@@ -438,8 +440,42 @@ function courtEmblem(r, col, acc) {
   // knekt: skjold med stjerne
   return `<g transform="translate(100,112)"><path d="M-28 -26 H28 V0 C28 18 14 28 0 33 C-14 28 -28 18 -28 0Z" fill="${acc}" stroke="${col}" stroke-width="3"/><path d="M0 -16 5 -4 18 -4 8 4 12 17 0 9 -12 17 -8 4 -18 -4 -5 -4z" fill="${col}"/></g>`;
 }
+/* ---------- Fargestorm-kort: egne kort med farge + form (formen hjelper dem som ikke ser forskjell på fargene) ---------- */
+const FS_HEX = { R: '#de3b3b', B: '#2b78d4', G: '#27964f', Y: '#dd9a06', W: '#1f2340' };
+const FS_SHAPE = {
+  R: '<circle cx="50" cy="50" r="42"/>',
+  B: '<rect x="10" y="10" width="80" height="80" rx="14"/>',
+  G: '<path d="M50 6 94 90H6z"/>',
+  Y: '<path d="M50 4 62 36 96 38 70 60 79 94 50 75 21 94 30 60 4 38 38 36z"/>',
+};
+const _fsCache = {};
+function stormSVG(c) {
+  const key = c.s + c.r;
+  if (_fsCache[key]) return _fsCache[key];
+  const col = FS_HEX[c.s], v = c.r, F = 'font-family="Fredoka,Atkinson Hyperlegible,Arial,sans-serif" font-weight="700" text-anchor="middle"';
+  const at = (x, y, size, inner) => `<g transform="translate(${x},${y}) scale(${size / 100}) translate(-50,-50)">${inner}</g>`;
+  const stop = f => `<circle cx="50" cy="50" r="38" fill="none" stroke="${f}" stroke-width="14"/><path d="M24 76 76 24" stroke="${f}" stroke-width="14" stroke-linecap="round"/>`;
+  const turn = f => `<path fill="${f}" d="M10 22H64V8L92 28 64 48V34H10zM90 66H36V52L8 72 36 92V78H90z"/>`;
+  const wheel = `<circle cx="50" cy="50" r="50" fill="#fff"/><path d="M50 50V6A44 44 0 0 1 94 50z" fill="${FS_HEX.R}"/><path d="M50 50H94A44 44 0 0 1 50 94z" fill="${FS_HEX.B}"/><path d="M50 50V94A44 44 0 0 1 6 50z" fill="${FS_HEX.G}"/><path d="M50 50H6A44 44 0 0 1 50 6z" fill="${FS_HEX.Y}"/>`;
+  let body, corner;
+  if (c.s === 'W') {
+    body = at(100, 150, 150, wheel) + (v === 'S' ? `<text x="100" y="178" ${F} font-size="84" fill="#fff" stroke="#1f2340" stroke-width="10" paint-order="stroke" stroke-linejoin="round">+4</text>` : '');
+    corner = v === 'S' ? `<text x="30" y="46" ${F} font-size="36" fill="#fff">+4</text>` : at(28, 32, 34, wheel);
+  } else {
+    const shape = f => `<g fill="${f}">${FS_SHAPE[c.s]}</g>`;
+    const mid = v === 'S' ? at(100, 150, 112, stop(col)) : v === 'V' ? at(100, 150, 112, turn(col))
+      : `<text x="100" y="${v === 'P' ? 184 : 194}" ${F} font-size="${v === 'P' ? 96 : 128}" fill="${col}">${v === 'P' ? '+2' : v}</text>` + (v === '6' || v === '9' ? `<rect x="74" y="204" width="52" height="8" rx="4" fill="${col}"/>` : '');
+    body = `<rect x="26" y="58" width="148" height="184" rx="44" fill="#fff"/>` + mid;
+    const lab = v === 'S' ? at(27, 30, 30, stop('#fff')) : v === 'V' ? at(27, 30, 32, turn('#fff')) : `<text x="${v === 'P' ? 31 : 27}" y="46" ${F} font-size="${v === 'P' ? 34 : 42}" fill="#fff">${v === 'P' ? '+2' : v}</text>`;
+    corner = lab + at(27, 66, 20, shape('#fff'));
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" preserveAspectRatio="none"><rect x="1" y="1" width="198" height="298" rx="16" fill="${col}"/><rect x="7" y="7" width="186" height="286" rx="11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>${body}<g>${corner}</g><g transform="rotate(180 100 150)">${corner}</g></svg>`;
+  return (_fsCache[key] = svg);
+}
+
 const _faceCache = {};
 function faceSVG(c) {
+  if (c.fs) return stormSVG(c);
   const th = THEMES[Settings.theme] || THEMES.klassisk;
   const key = Settings.theme + (Settings.four ? 4 : 2) + c.s + c.r;
   if (_faceCache[key]) return _faceCache[key];
@@ -1292,7 +1328,117 @@ const IDIOT = {
     return order.map((i, k) => ({ i, score: i === st.loser ? 'Idiot 🤪' : (k === 0 ? 'Først ute!' : 'Ute') }));
   },
 };
-const ENGINES = { vri8: VRI8, fisk: FISK, svarteper: SVARTEPER, idiot: IDIOT };
+/* ---------- FARGESTORM ----------
+   Egne kort: farge (R, B, G, Y) + verdi. 'R7' = rød 7, 'BS' = blå stopp, 'GV' = grønn snu,
+   'YP' = gul +2, 'WF' = fargevelger, 'WS' = storm (velg farge, neste trekker 4). */
+const FS_COLS = ['R', 'B', 'G', 'Y'];
+const FS_NAME = { R: 'rød', B: 'blå', G: 'grønn', Y: 'gul' };
+const FS_ORDER = '123456789SVPF';
+const fsCol = cd => cd[0], fsVal = cd => cd.slice(1), fsWild = cd => cd[0] === 'W';
+function fsName(cd) {
+  if (cd === 'WF') return 'fargevelger'; if (cd === 'WS') return 'storm';
+  const v = fsVal(cd); return FS_NAME[fsCol(cd)] + ' ' + ({ S: 'stopp', V: 'snu', P: '+2' }[v] || v);
+}
+const fsSort = h => h.slice().sort((a, b) => ('RBGYW'.indexOf(a[0]) - 'RBGYW'.indexOf(b[0])) || (FS_ORDER.indexOf(fsVal(a)) - FS_ORDER.indexOf(fsVal(b))));
+const STORM = {
+  id: 'storm', name: 'Fargestorm', min: 2, max: 4,
+  deck() {
+    const d = [];
+    for (const c of FS_COLS) for (let k = 0; k < 2; k++) { for (let v = 1; v <= 9; v++) d.push(c + v); d.push(c + 'S', c + 'V', c + 'P'); }
+    for (let k = 0; k < 4; k++) d.push('WF', 'WS');
+    return d;
+  },
+  init(players) {
+    const d = shuffle(this.deck());
+    const st = { game: 'storm', players, hands: players.map(() => d.splice(0, 7)), stock: d, pile: [], turn: 0, dir: 1, drew: false, phase: 'play', log: [], winner: null };
+    let k = st.stock.length - 1; while (!/^[RBGY][1-9]$/.test(st.stock[k])) k--;   // første kort er alltid et tallkort
+    const first = st.stock.splice(k, 1)[0];
+    st.pile.push(first); st.col = fsCol(first);
+    st.turn = Math.floor(Math.random() * players.length);
+    logPush(st, `Første kort er ${fsName(first)}. ${pname(st, st.turn)} begynner!`);
+    return st;
+  },
+  canPlay(st, cd) { const t = st.pile[st.pile.length - 1]; return fsWild(cd) || fsCol(cd) === st.col || (!fsWild(t) && fsVal(cd) === fsVal(t)); },
+  nextOf(st, pi, steps = 1) { const n = st.players.length; return (((pi + st.dir * steps) % n) + n) % n; },
+  deal(st, pi, n) {
+    let got = 0;
+    for (; got < n; got++) {
+      if (!st.stock.length) { const t = st.pile.pop(); st.stock = shuffle(st.pile); st.pile = [t]; }
+      if (!st.stock.length) break;
+      st.hands[pi].push(st.stock.pop());
+    }
+    return got;
+  },
+  act(st, pi, a) {
+    if (st.phase !== 'play') return 'Spillet er ferdig.';
+    if (pi !== st.turn) return 'Det er ikke din tur.';
+    const hand = st.hands[pi], me = pname(st, pi);
+    if (a.t === 'play') {
+      const k = hand.indexOf(a.c); if (k < 0) return 'Du har ikke det kortet.';
+      if (!this.canPlay(st, a.c)) return `Du må legge ${FS_NAME[st.col]}, samme tall eller tegn, eller et svart kort.`;
+      if (fsWild(a.c) && !FS_COLS.includes(a.col)) return 'Velg farge.';
+      hand.splice(k, 1); st.pile.push(a.c); st.drew = false;
+      st.col = fsWild(a.c) ? a.col : fsCol(a.c);
+      st.last = { pi, t: 'play', c: a.c };
+      const v = fsVal(a.c), wild = fsWild(a.c);
+      if (!hand.length) {
+        logPush(st, `${me} la ${fsName(a.c)}.`);
+        st.phase = 'over'; st.winner = pi; logPush(st, `${me} er tom for kort og vinner! 🏆`); return null;
+      }
+      let steps = 1;
+      if (wild && v === 'F') logPush(st, `${me} la en fargevelger og valgte ${FS_NAME[a.col]}!`);
+      else if (wild) {
+        const vi = this.nextOf(st, pi), got = this.deal(st, vi, 4);
+        logPush(st, `Storm! ${me} valgte ${FS_NAME[a.col]}. ${pname(st, vi)} trekker ${got} kort og står over.`, { pi: vi, t: `Storm! Du må trekke ${got} kort.` });
+        steps = 2;
+      } else if (v === 'S') {
+        const vi = this.nextOf(st, pi);
+        logPush(st, `${me} la ${fsName(a.c)}. ${pname(st, vi)} må stå over.`, { pi: vi, t: 'Stopp! Du må stå over.' });
+        steps = 2;
+      } else if (v === 'V') {
+        st.dir = -st.dir;
+        logPush(st, `${me} la ${fsName(a.c)}. ${st.players.length === 2 ? `${me} får en tur til!` : 'Spillet bytter retning!'}`);
+        if (st.players.length === 2) steps = 2;
+      } else if (v === 'P') {
+        const vi = this.nextOf(st, pi), got = this.deal(st, vi, 2);
+        logPush(st, `${me} la ${fsName(a.c)}. ${pname(st, vi)} trekker ${got} kort og står over.`, { pi: vi, t: `Du må trekke ${got} kort.` });
+        steps = 2;
+      } else logPush(st, `${me} la ${fsName(a.c)}.`);
+      if (hand.length === 1) logPush(st, `${me} har bare ett kort igjen!`);
+      st.turn = this.nextOf(st, pi, steps); return null;
+    }
+    if (a.t === 'draw') {
+      if (st.drew) return 'Du har allerede trukket. Legg et kort eller stå over.';
+      if (!this.deal(st, pi, 1)) { logPush(st, `Bunken er tom. ${me} står over.`); st.turn = this.nextOf(st, pi); st.last = { pi, t: 'pass' }; return null; }
+      const c = hand[hand.length - 1]; st.last = { pi, t: 'draw', c };
+      if (hand.some(x => this.canPlay(st, x))) { st.drew = true; logPush(st, `${me} trekker et kort.`, { pi, t: `Du trakk ${fsName(c)}.` }); }
+      else { logPush(st, `${me} trekker et kort og står over.`, { pi, t: `Du trakk ${fsName(c)}. Det passer ikke.` }); st.turn = this.nextOf(st, pi); }
+      return null;
+    }
+    if (a.t === 'pass') {
+      if (!st.drew) return 'Du må trekke et kort før du kan stå over.';
+      st.drew = false; logPush(st, `${me} står over.`); st.turn = this.nextOf(st, pi); st.last = { pi, t: 'pass' }; return null;
+    }
+    return 'Ukjent trekk.';
+  },
+  bot(st, pi) {
+    const hand = st.hands[pi], ok = hand.filter(c => this.canPlay(st, c));
+    if (!ok.length) return st.drew ? { t: 'pass' } : { t: 'draw' };
+    const cnt = c => hand.filter(x => fsCol(x) === c).length;
+    const best = FS_COLS.map(c => [c, cnt(c) + Math.random() * .5]).sort((a, b) => b[1] - a[1])[0][0];
+    const danger = st.hands[this.nextOf(st, pi)].length <= 2;   // neste spiller er nesten ferdig: bruk de slemme kortene
+    const score = c => {
+      const v = fsVal(c);
+      if (fsWild(c)) return hand.length <= 2 ? 50 : danger && v === 'S' ? 40 : v === 'S' ? -5 : -10;
+      return cnt(fsCol(c)) * 3 + ('SVP'.includes(v) ? (danger ? 30 : 4) : 0);
+    };
+    const c = ok.sort((a, b) => score(b) - score(a))[0];
+    return fsWild(c) ? { t: 'play', c, col: best } : { t: 'play', c };
+  },
+  ranking(st) { return st.players.map((p, i) => [i, st.hands[i].length]).sort((a, b) => a[1] - b[1]).map(x => ({ i: x[0], score: x[1] === 0 ? 'Tom for kort!' : x[1] + ' kort igjen' })); },
+};
+
+const ENGINES = { vri8: VRI8, fisk: FISK, svarteper: SVARTEPER, idiot: IDIOT, storm: STORM };
 
 
 /* ============ NETTVERK: Firebase (ekte) eller BroadcastChannel (test på samme maskin) ============
@@ -1527,6 +1673,14 @@ function renderTable() {
     disc.insertAdjacentHTML('beforeend', `<label>Bunken</label>`);
     c.append(stock, disc);
     if (cR(t) === 8 || st.suit !== cS(t)) c.insertAdjacentHTML('beforeend', `<div class="suitbadge" style="color:${suitColor(st.suit, THEMES[Settings.theme])}">Sort: <svg viewBox="0 0 100 100">${SUIT_SVG[st.suit]}</svg> ${SUIT_NAME[st.suit]}</div>`);
+  } else if (st.game === 'storm') {
+    const stock = document.createElement('div'); stock.className = 'pilebox';
+    stock.innerHTML = `<div class="stackback ${myTurn && !st.drew ? 'can' : ''}" id="stockPile" style="${backStyle()}"><span>${st.stock.length}</span></div><label>Trekk</label>`;
+    const disc = document.createElement('div'); disc.className = 'pilebox';
+    disc.appendChild(cardEl(st.pile[st.pile.length - 1], 'drop-in'));
+    disc.insertAdjacentHTML('beforeend', `<label>Bunken</label>`);
+    c.append(stock, disc);
+    c.insertAdjacentHTML('beforeend', `<div class="idinfo"><div class="suitbadge" style="color:${FS_HEX[st.col]}">Farge: <svg viewBox="0 0 100 100">${FS_SHAPE[st.col]}</svg> ${FS_NAME[st.col]}</div>${n > 2 ? `<div class="suitbadge fsdir">${st.dir > 0 ? '↻ med klokka' : '↺ mot klokka'}</div>` : ''}</div>`);
   } else if (st.game === 'fisk') {
     c.innerHTML = `<div class="pilebox wide"><div class="pond">${smallBacks(Math.min(st.pond.length, 14), 14)}</div><label>Dammen · ${st.pond.length} kort</label></div><div class="mybooks"><b>Dine stikk:</b> ${st.books[me].map(r => `<span>${RANK_LABEL[r]}</span>`).join('') || '<em>ingen ennå</em>'}</div>`;
   } else if (st.game === 'idiot') {
@@ -1555,7 +1709,7 @@ function renderTable() {
   if (st.phase === 'over') banner.textContent = 'Spillet er ferdig!';
   else if (st.game === 'idiot' && st.phase === 'swap') banner.textContent = st.ready[me] ? 'Venter på at de andre blir klare …' : 'Bytt kort: trykk et kort på hånda, så et åpent kort på bordet.';
   else if (myTurn && st.game === 'idiot') { const src = IDIOT.source(st, me); banner.textContent = src === 'down' ? 'Din tur! Snu et av de skjulte kortene dine.' : src === 'up' ? 'Hånda er tom – spill fra de åpne kortene på bordet!' : (IDIOT.playable(st, me).length ? 'Din tur! Legg et kort.' : 'Du kan ikke legge noe – ta opp bunken.'); }
-  else if (myTurn) banner.textContent = st.game === 'vri8' ? (st.draws ? `Din tur – du har trukket ${st.draws} av 3` : 'Din tur! Legg et kort eller trekk.') : st.game === 'fisk' ? (Room.sel != null ? `Trykk på en spiller for å spørre etter ${RANK_PLURAL[Room.sel]}` : 'Din tur! Trykk på et kort i hånda di.') : 'Din tur! Trekk et kort.';
+  else if (myTurn) banner.textContent = st.game === 'vri8' ? (st.draws ? `Din tur – du har trukket ${st.draws} av 3` : 'Din tur! Legg et kort eller trekk.') : st.game === 'storm' ? (st.drew ? 'Du trakk et kort – legg et kort eller stå over.' : 'Din tur! Legg et kort eller trekk.') : st.game === 'fisk' ? (Room.sel != null ? `Trykk på en spiller for å spørre etter ${RANK_PLURAL[Room.sel]}` : 'Din tur! Trykk på et kort i hånda di.') : 'Din tur! Trekk et kort.';
   else banner.textContent = `${st.players[st.turn].name} sin tur …`;
   banner.classList.toggle('mine', myTurn || (st.game === 'idiot' && st.phase === 'swap' && !st.ready[me]));
   const log = $('#log');
@@ -1566,10 +1720,11 @@ function renderTable() {
   if (lastN > Room.lastLogN) { if (Room.lastLogN) sfx(myTurn ? 'tick' : 'place'); Room.lastLogN = lastN; }
   // min hånd
   const hand = $('#hand'); hand.innerHTML = '';
-  const mine = st.game === 'idiot' ? st.hands[me].slice().sort((a, b) => IDIOT.val(a) - IDIOT.val(b) || SUITS.indexOf(cS(a)) - SUITS.indexOf(cS(b))) : st.game === 'fisk' || st.game === 'svarteper' ? sortByRank(st.hands[me]) : sortHand(st.hands[me]);
+  const mine = st.game === 'storm' ? fsSort(st.hands[me]) : st.game === 'idiot' ? st.hands[me].slice().sort((a, b) => IDIOT.val(a) - IDIOT.val(b) || SUITS.indexOf(cS(a)) - SUITS.indexOf(cS(b))) : st.game === 'fisk' || st.game === 'svarteper' ? sortByRank(st.hands[me]) : sortHand(st.hands[me]);
   mine.forEach((cd, k) => {
     let cls = '';
     if (st.game === 'vri8' && myTurn && Settings.hints && VRI8.canPlay(st, cd)) cls = 'playable';
+    if (st.game === 'storm' && myTurn && Settings.hints && STORM.canPlay(st, cd)) cls = 'playable';
     if (st.game === 'fisk' && Room.sel === cR(cd)) cls = 'picked';
     if (st.game === 'idiot') { if (Room.isel.includes(cd)) cls = 'picked'; else if (myTurn && Settings.hints && IDIOT.source(st, me) === 'hand' && IDIOT.canPlay(st, cd)) cls = 'playable'; }
     const el = cardEl(cd, cls); el.style.setProperty('--k', k); el.style.setProperty('--n', mine.length);
@@ -1592,7 +1747,7 @@ function renderTable() {
     $('#btnPlaySel').hidden = !(myTurn && Room.isel.length > 1);
     $('#btnPlaySel').textContent = `Legg ${Room.isel.length} like kort`;
   } else ['#btnReady', '#btnTake', '#btnPlaySel'].forEach(b => $(b).hidden = true);
-  $('#btnPass').hidden = !(st.game === 'vri8' && myTurn && (st.draws >= 3 || st.stock.length + st.pile.length <= 1));
+  $('#btnPass').hidden = !((st.game === 'vri8' && myTurn && (st.draws >= 3 || st.stock.length + st.pile.length <= 1)) || (st.game === 'storm' && myTurn && st.drew));
   const askBtn = $('#btnAsk');
   const others = st.players.map((p, i) => i).filter(i => i !== me && st.hands[i].length);
   askBtn.hidden = !(st.game === 'fisk' && myTurn && Room.sel != null && others.length === 1);
@@ -1630,6 +1785,15 @@ function tableClick(e) {
       if (cR(cd) === 8) return pickSuit(s => Room.act({ t: 'play', c: cd, suit: s }));
       handCard.classList.add('fly'); setTimeout(() => Room.act({ t: 'play', c: cd }), 120);
     }
+  } else if (st.game === 'storm') {
+    if (e.target.closest('#stockPile')) { if (!myTurn) return toast('Vent på tur din.'); Room.act({ t: 'draw' }); return; }
+    if (handCard) {
+      if (!myTurn) { shake(handCard); return toast('Det er ikke din tur ennå.'); }
+      const cd = handCard.dataset.c;
+      if (!STORM.canPlay(st, cd)) { shake(handCard); sfx('nope'); return toast(`Du må legge ${FS_NAME[st.col]}, samme tall eller tegn, eller et svart kort.`); }
+      if (fsWild(cd)) return pickColor(cd, col => Room.act({ t: 'play', c: cd, col }));
+      handCard.classList.add('fly'); setTimeout(() => Room.act({ t: 'play', c: cd }), 120);
+    }
   } else if (st.game === 'fisk') {
     if (handCard) { if (!myTurn) return toast('Vent på tur din.'); const r = cR(handCard.dataset.c); Room.sel = Room.sel === r ? null : r; sfx('tick'); renderTable(); return; }
     const opp = e.target.closest('.opp');
@@ -1646,6 +1810,11 @@ function tableClick(e) {
 function pickSuit(cb) {
   const th = THEMES[Settings.theme];
   showModal(`<h2>Vri åtteren!</h2><p>Hvilken sort skal neste spiller legge?</p><div class="suits">${SUITS.map(s => `<button class="suitbtn" data-s="${s}" style="color:${suitColor(s, th)}"><svg viewBox="0 0 100 100">${SUIT_SVG[s]}</svg><span>${SUIT_NAME[s]}</span></button>`).join('')}</div>`);
+  $$('#modal .suitbtn').forEach(b => b.onclick = () => { hideModal(); cb(b.dataset.s); });
+}
+
+function pickColor(cd, cb) {
+  showModal(`<h2>${cd === 'WS' ? 'Storm!' : 'Fargevelger'}</h2><p>Hvilken farge skal neste spiller legge?</p><div class="suits">${FS_COLS.map(k => `<button class="suitbtn" data-s="${k}" style="color:${FS_HEX[k]}"><svg viewBox="0 0 100 100">${FS_SHAPE[k]}</svg><span>${FS_NAME[k]}</span></button>`).join('')}</div><button class="btn ghost close" onclick="hideModal()">Avbryt</button>`);
   $$('#modal .suitbtn').forEach(b => b.onclick = () => { hideModal(); cb(b.dataset.s); });
 }
 
@@ -1809,7 +1978,21 @@ const TUTS = {
     { h: 'Hvem blir Svarteper?', x: 'Den som sitter igjen med spar knekt helt til slutt, blir Svarteper! 🃏', cards: [['S11', 44, 30], ['X', 30, 4, false], ['X', 58, 4, false]], anim: [[0, 44, 12]] },
   ],
 };
-const TUT_NAMES = { klondike: 'Klondike', edderkopp: 'Edderkopp', freecell: 'FreeCell', pyramide: 'Pyramide', vri8: 'Vri åtter', fisk: 'Fisk', idiot: 'Idiot', svarteper: 'Svarteper' };
+TUTS.storm = [
+  { h: 'Målet', x: 'Bli først kvitt alle kortene dine! Alle starter med 7 kort. Kortene har fire farger – og hver farge har sin egen form.',
+    cards: [['R3', 16, 40], ['B7', 30, 40], ['GS', 44, 40], ['YP', 58, 40], ['WF', 72, 40], ['R7', 52, 6], ['X', 32, 6, false]], anim: [] },
+  { h: 'Samme farge eller samme tall', x: 'Du kan legge et kort med samme farge (rød på rød) eller samme tall (3 på 3) som det øverste kortet i bunken.',
+    cards: [['R7', 52, 6], ['R3', 24, 40], ['B3', 38, 40], ['G5', 52, 40]], anim: [[1, 52, 6], [2, 52, 6]] },
+  { h: 'Stopp, snu og +2', x: 'Stopp: neste spiller må stå over. Snu: spillet bytter retning. +2: neste spiller må trekke to kort og stå over. De legges på samme farge eller samme tegn.',
+    cards: [['GS', 24, 20], ['BV', 44, 20], ['YP', 64, 20]], anim: [['tap', 0], ['tap', 1], ['tap', 2]] },
+  { h: 'De svarte kortene', x: 'Fargevelgeren kan du alltid legge – og du bestemmer fargen. Storm er enda sterkere: du velger farge, og neste spiller må trekke fire kort!',
+    cards: [['G4', 52, 6], ['WF', 30, 40], ['WS', 44, 40]], marks: [[70, 10, 26, 8, 'Farge: blå']], anim: [[1, 52, 6], [2, 52, 6]] },
+  { h: 'Kan du ikke legge?', x: 'Trykk på trekkbunken og trekk ett kort. Passer det, kan du legge det med en gang. Hvis ikke, går turen videre til neste spiller.',
+    cards: [['X', 32, 6, false], ['B5', 32, 6, false], ['R9', 52, 6]], anim: [[1, 30, 40, true]] },
+  { h: 'Lysende kort', x: 'Kortene du kan legge, lyser opp i hånda di. Følg med når noen bare har ett kort igjen – da er det lurt å bruke de slemme kortene!',
+    cards: [['B9', 52, 6], ['B2', 30, 40], ['G5', 44, 40]], anim: [['tap', 1], [1, 52, 6]] },
+];
+const TUT_NAMES = { storm: 'Fargestorm', klondike: 'Klondike', edderkopp: 'Edderkopp', freecell: 'FreeCell', pyramide: 'Pyramide', vri8: 'Vri åtter', fisk: 'Fisk', idiot: 'Idiot', svarteper: 'Svarteper' };
 
 const Tut = {
   game: null, step: 0, timers: [], onDone: null,
@@ -1940,6 +2123,7 @@ const GAMES = [
   { id: 'freecell', solo: true, name: 'FreeCell', sub: 'Alle kort åpne – tenk smart', lvl: 3, cards: ['C1', 'D2', 'S3'] },
   { id: 'pyramide', solo: true, name: 'Pyramide', sub: 'Finn par som blir 13', lvl: 1, cards: ['H6', 'C7', 'S13'] },
   { id: 'vri8', solo: false, name: 'Vri åtter', sub: 'Bli først kvitt kortene', lvl: 1, cards: ['D8', 'H8', 'S8'] },
+  { id: 'storm', solo: false, name: 'Fargestorm', sub: 'Farger, tall og slemme spesialkort', lvl: 1, cards: ['R7', 'WS', 'BP'] },
   { id: 'fisk', solo: false, name: 'Fisk', sub: '«Har du noen femmere?»', lvl: 1, cards: ['H5', 'S5', 'C5'] },
   { id: 'idiot', solo: false, name: 'Idiot', sub: 'Ikke bli den siste med kort!', lvl: 2, cards: ['S2', 'H10', 'C1'] },
   { id: 'svarteper', solo: false, name: 'Svarteper', sub: 'Ikke sitt igjen med spar knekt!', lvl: 1, cards: ['S11', 'H4', 'D4'] },
@@ -2029,7 +2213,7 @@ function openSettings() {
     <label class="tog"><input type="checkbox" id="setFour" ${Settings.four ? 'checked' : ''}> Fire farger (♠ svart, ♥ rød, ♦ blå, ♣ grønn) – lettere å skille sortene</label>
     <label class="tog"><input type="checkbox" id="setFlip" ${Settings.autoFlip ? 'checked' : ''}> Snu kort automatisk i kabal (ellers må eleven trykke på kortet for å snu det)</label>
     <label class="tog"><input type="checkbox" id="setBig" ${Settings.big ? 'checked' : ''}> Mer avstand mellom kortene i kabal</label>
-    <label class="tog"><input type="checkbox" id="setHints" ${Settings.hints ? 'checked' : ''}> Vis hvilke kort jeg kan legge (Vri åtter)</label>
+    <label class="tog"><input type="checkbox" id="setHints" ${Settings.hints ? 'checked' : ''}> Vis hvilke kort jeg kan legge (Vri åtter og Fargestorm)</label>
     <label class="tog"><input type="checkbox" id="setSound" ${Settings.sound ? 'checked' : ''}> Lyd</label>
     <h4>Navn</h4><input id="setName" class="namein" maxlength="14" value="${esc(Settings.name)}" placeholder="Fornavn eller kallenavn">
     <div class="row"><button class="btn primary" id="setOk">Lagre</button></div>`);
