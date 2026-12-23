@@ -39,7 +39,7 @@ window.MYKJE_AVSTEMNINGER = [
       {
         id: "myntopol",
         tittel: "Myntopol",
-        tekst: "Brettspill for 2–4 på samme skjerm. Kast terningen, kjøp jobber, ta kurs og bli rikest.",
+        tekst: "Brettspill for 1–4 på samme skjerm. Kast terningene, ta jobber, gå på kurs og bli rikest.",
         bilde: "avstemning/bilder/myntopol.jpg"
       }
     ],
