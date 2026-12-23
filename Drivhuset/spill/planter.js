@@ -31,6 +31,23 @@ P.tulipan=(b,st,R)=>{ const s=SK[st], n=st>=3?5:3; for(let i=0;i<n;i++){ const a
     if(st===3) b.kule(0,.07,0,.045,.085,.045,'#7dbb4e',{k1:'#e4688a'}); else for(let l=0;l<2;l++) for(let j=0;j<3;j++){ const y=j/3*T2+l*PI/3; b.blad({pos:V(Math.cos(y)*.012,0,Math.sin(y)*.012),yaw:y,len:.215,br:.15,form:'kron',opp:.32,bend:-1.9,bpot:.42,fold:-.42,k0:l?far[0]:'#ffd35a',k1:far[1],nl:8,nw:2,hengL:.2}); }
     ut(); } };
 
+/* løkplanter: en løk som stikker opp av jorda, og et spisst skudd i stedet for frøblader */
+const LOKK={tulipan:['#a8652e','#d9a05c'],paaskelilje:['#9a6a34','#dcb878'],hyasint:['#7d3f6e','#b87aa6']};
+function lok(b,id,y,s){ const [m,l]=LOKK[id]||LOKK.tulipan; b.drei([[0,-.075],[.045,-.07],[.082,-.035],[.09,.0],[.078,.04],[.046,.082],[.02,.112],[.008,.135]].map(([r,h])=>[r*s,y+h*s]),16,(i,e)=>blend(m,l,(i+e)/7)); for(let i=0;i<5;i++){ const a=i*1.26,p=[]; for(let k=0;k<=5;k++){ const t=k/5,r=[.08,.092,.08,.05,.024,.01][k]*s; p.push(V(Math.cos(a)*r,y+(-.045+.17*t)*s,Math.sin(a)*r)); } b.ror(p,.0035*s,.002*s,{seg:3,k0:lys(m,.75)}); } }
+DH.lokGeo=()=>{ const b=new Bygger(); lok(b,'tulipan',0,1); for(let i=0;i<14;i++){ const a=i*2.4,r=.03*Math.sqrt(i/14); b.ror(kurve([V(Math.cos(a)*r,-.07,Math.sin(a)*r),V(Math.cos(a)*(r+.012),-.1,Math.sin(a)*(r+.012)),V(Math.cos(a)*(r+.02),-.135,Math.sin(a)*(r+.02))],4),.0035,.002,{seg:4,k0:'#f0e2c0'}); } b.blad({pos:V(0,.12,0),yaw:.4,len:.05,br:.022,form:'lans',opp:1.4,k0:'#cfe08a',k1:'#7cbf4a',nl:3}); return b.geo(); };
+function skudd(b,id){ const k=id==='hyasint'?['#3f8a45','#8cc45e']:['#4a9440','#a3d468']; [0,2.2,4.3].forEach((a,i)=>b.blad({pos:V(Math.cos(a)*.012,.02,Math.sin(a)*.012),yaw:a,len:.17-.03*i,br:.05,form:'lans',opp:1.42,bend:.18,fold:.7,k0:'#e8efb8',k1:k[1],km:k[0],nl:5})); }
+P.paaskelilje=(b,st,R)=>{ const s=SK[st], n=st>=3?5:3; for(let i=0;i<n*2+2;i++){ const a=i*2.4; b.blad({pos:V(Math.cos(a)*.05,0,Math.sin(a)*.05),yaw:a,len:(.5+R()*.16)*s,br:.045,form:'rem',opp:1.38,bend:.7,fold:.35,k0:'#3f8a52',k1:'#7cbf72',nl:7}); }
+  if(st<3) return; for(let i=0;i<n;i++){ const a=i/n*T2+.5,c=Math.cos(a),z=Math.sin(a),h=(.6+R()*.16)*s,x0=c*.05,z0=z*.05, pk=stilk(b,h,c*.10,z*.10,.012,'#4f9a4a','#8cc566',x0,z0),t=pk[pk.length-1],d=V(c*.95,.22,z*.95+.55).normalize(),e=t.clone().addScaledVector(d,.05).add(V(0,.012,0)); b.ror(kurve([t,t.clone().add(V(0,.03,0)).addScaledVector(d,.015),e],5),.011,.012,{seg:6,k0:'#8cc566',k1:'#a08a4a'});
+    const ut=ramme(b,e,d,st===4?1.12:1,R()*2); if(st===3){ b.kule(0,.05,0,.026,.075,.026,'#ffd93a',{k1:'#a9b84a',nu:9,nv:7}); ut(); continue; }
+    for(let j=0;j<6;j++) b.blad({pos:V(Math.cos(j/6*T2)*.012,j%2*.004,Math.sin(j/6*T2)*.012),yaw:j/6*T2,len:.135,br:.088,form:'oval',opp:.22,bend:.3,fold:.2,k0:'#ffd21f',k1:'#fff06a',nl:6,nw:2,hengL:.2});
+    const N=16,pr=[[.024,0],[.034,.035],[.038,.07],[.052,.092]],G=pr.map(([r,y],q)=>{ const g=[]; for(let j=0;j<=N;j++){ const w=j/N*T2,rr=q===3?r*(1+.13*Math.cos(w*8)):r; g.push(b.pkt(Math.cos(w)*rr,y,Math.sin(w)*rr,Math.cos(w),q===3?.8:.15,Math.sin(w),blend('#f5a313','#ff7a12',q/3))); } return g; }); for(let q=0;q<3;q++) for(let j=0;j<N;j++) b.fir(G[q][j],G[q+1][j],G[q+1][j+1],G[q][j+1]); for(let j=0;j<5;j++) b.ror([V(Math.cos(j*1.26)*.008,0,Math.sin(j*1.26)*.008),V(Math.cos(j*1.26)*.014,.07,Math.sin(j*1.26)*.014)],.004,.006,{seg:4,k0:'#ffe15a'}); ut(); } };
+P.hyasint=(b,st,R)=>{ const s=SK[st], hs=st>=3?[[0,0,1],[.14,.07,.86],[-.13,.08,.8]]:[[0,0,1],[.12,.06,.85],[-.11,.07,.8]], far=[['#5a4fd0','#9a92ff'],['#c43f9a','#ff9ad6'],['#3f7fd0','#9ccbff']]; hs.forEach(([x,z,m],q)=>{ const g=b.m.clone(); b.m=g.clone().multiply(new THREE.Matrix4().makeTranslation(x,0,z)); lok(b,'hyasint',.015,.62);
+    for(let i=0;i<6;i++) b.blad({pos:V(Math.cos(i*1.05)*.022,.06,Math.sin(i*1.05)*.022),yaw:i*1.05+q,len:.4*s*m,br:.062,form:'rem',opp:1.25,bend:.75,fold:.5,k0:'#2f8a44',k1:'#6fbf58',nl:7,nw:1});
+    if(st>=3){ const h=.62*s*m,L=st===4?.36*m:.28*m; b.ror([V(0,.05,0),V(0,h*.6,0),V(0,h+.02,0)],.02,.012,{seg:7,k0:'#5a9a48',k1:'#7d8a6a'}); const n=st===4?46:34; for(let i=0;i<n;i++){ const t=i/n,a=i*2.4,y=h-L+t*L,r=.042*(1-.45*t); const d=V(Math.cos(a),.25+.9*t*t,Math.sin(a)).normalize(),p=V(Math.cos(a)*r*.6,y,Math.sin(a)*r*.6);
+        if(st===3){ const e=p.clone().addScaledVector(d,.022); b.kule(e.x,e.y,e.z,.014,.018,.014,blend(far[q][0],'#7fae5a',.45),{nu:5,nv:3}); continue; }
+        const ut=ramme(b,p.addScaledVector(d,.03),d,1-.35*t,i); b.ror([V(0,-.03,0),V(0,.012,0)],.009,.013,{seg:5,k0:far[q][0]}); for(let j=0;j<5;j++) b.blad({pos:V(0,.01,0),yaw:j/5*T2,len:.04,br:.021,form:'lans',opp:.55,bend:1.5,fold:.1,k0:far[q][0],k1:far[q][1],nl:2,hengL:.2}); ut(); } }
+    b.m=g; }); };
+
 P.karse=(b,st,R)=>{ const s=SK[st], n=[0,22,44,74,96][st]; for(let i=0;i<n;i++){ const r=.2*Math.sqrt(i/n), a=i*2.4, x=Math.cos(a)*r,z=Math.sin(a)*r, h=(.2+R()*.12)*s+.05, dx=Math.cos(a)*r*.45,dz=Math.sin(a)*r*.45; const p=V(x+dx,h,z+dz);
     b.ror([V(x,0,z),V(x+dx*.4,h*.55,z+dz*.4),p],.0055,.0045,{seg:4,k0:'#e9f3c4',k1:'#a6d468'}); const L=.052+.02*s; for(let j=0;j<3;j++) b.blad({pos:p,yaw:a+j*2.09+R(),len:L,br:L*.72,form:'skje',opp:.5,bend:.6,fold:.2,k0:'#4fae3a',k1:R()>.5?'#8ddb55':'#6cc646',nl:4}); } };
 
@@ -116,7 +133,10 @@ function spire(b,id,R){ const f={gulltre:['#8a9a2c','#d8c24a'],manblomst:['#2f6f
 
 const cache={};
 DH.planteGeo=function(id,st,sp){ const n=id+st+(sp?'s':''); if(cache[n]) return cache[n]; const b=new Bygger(), R=rng(id.length*31+id.charCodeAt(0)*7+id.charCodeAt(1));
-  if(st===0){ b.kule(0,.0,0,.075,.032,.075,'#4a3220',{nu:10,nv:6,k1:'#3a2618'}); const k={solsikke:'#e9dcc0',gulltre:'#ffcf45',stjernefro:'#ffe98a',krystallk:'#7fe6dd',regnbue:'#ff9ad0',manblomst:'#cfe6ff'}[id]||'#b98a52'; b.kule(.005,.035,0,.024,.03,.018,k,{nu:8,nv:6,glo:['gulltre','stjernefro','krystallk','manblomst','regnbue'].includes(id)?.3:0}); }
+  const erLok=!!LOKK[id];
+  if(st===0&&erLok){ b.kule(0,0,0,.12,.03,.12,'#4a3220',{nu:12,nv:6,k1:'#3a2618'}); lok(b,id,.045,1); }
+  else if(st===1&&erLok){ lok(b,id,.0,.85); const g=b.m.clone(); b.m=g.clone().multiply(new THREE.Matrix4().makeTranslation(0,.075,0)); skudd(b,id); b.m=g; }
+  else if(st===0){ b.kule(0,.0,0,.075,.032,.075,'#4a3220',{nu:10,nv:6,k1:'#3a2618'}); const k={solsikke:'#e9dcc0',gulltre:'#ffcf45',stjernefro:'#ffe98a',krystallk:'#7fe6dd',regnbue:'#ff9ad0',manblomst:'#cfe6ff'}[id]||'#b98a52'; b.kule(.005,.035,0,.024,.03,.018,k,{nu:8,nv:6,glo:['gulltre','stjernefro','krystallk','manblomst','regnbue'].includes(id)?.3:0}); }
   else if(st===1&&!SPIRE[id]) spire(b,id,R); else P[id](b,st,R);
   if(sp&&st>1){ // sjelden variant: forskjøvet, lysere blomsterfarge
     const c=new THREE.Color(),h={}; for(let i=0;i<b.c.length;i+=3){ c.setRGB(b.c[i],b.c[i+1],b.c[i+2]); c.getHSL(h); const gr=h.h>.18&&h.h<.48; if(!gr&&h.s>.15){ c.setHSL((h.h+.52)%1,Math.min(1,h.s*1.1),Math.min(.85,h.l*1.15)); } else c.setHSL(h.h+.03,h.s,Math.min(.8,h.l*1.2)); b.c[i]=c.r;b.c[i+1]=c.g;b.c[i+2]=c.b; b.a[i/3*2+1]=Math.max(b.a[i/3*2+1],gr?.03:.2); } }

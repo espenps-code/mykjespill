@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Drivhuset</title>
-<meta name="description" content="Dyrk 17 ulike planter i ditt eget drivhus. Finn riktig potte, jord og lys, stell plantene og selg dem videre.">
+<meta name="description" content="Dyrk 19 ulike planter i ditt eget drivhus. Finn riktig potte, jord og lys, stell plantene og selg dem videre.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.mykjespill.no/Drivhuset/drivhuset-voxel.html">
 <meta property="og:title" content="Drivhuset">
-<meta property="og:description" content="Dyrk 17 ulike planter i ditt eget drivhus. Finn riktig potte, jord og lys, stell plantene og selg dem videre.">
+<meta property="og:description" content="Dyrk 19 ulike planter i ditt eget drivhus. Finn riktig potte, jord og lys, stell plantene og selg dem videre.">
 <meta property="og:image" content="https://www.mykjespill.no/deling/drivhuset.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#183f31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="../fonts/skrifter.css">
-<link rel="stylesheet" href="spill/drivhuset.css">
+<link rel="stylesheet" href="spill/drivhuset.css?v=4">
 </head>
 <body>
 <canvas id="scene" aria-label="Drivhuset og hagen i 3D"></canvas>
@@ -44,7 +44,7 @@
   <nav id="verk" aria-label="Verktøy">
     <button class="verk" id="vPlant"><span data-i="spire"></span>Plant</button>
     <button class="verk" id="vVann" aria-pressed="false"><span data-i="vann"></span>Vann<i id="torre" hidden></i></button>
-    <button class="verk" id="vButikk"><span data-i="pose"></span>Frø</button>
+    <button class="verk" id="vButikk"><span data-i="pose"></span>Butikk</button>
     <button class="verk" id="vUtstyr"><span data-i="utstyr"></span>Utstyr</button>
     <button class="verk" id="vOppdrag"><span data-i="liste"></span>Oppdrag</button>
     <button class="verk" id="vBok"><span data-i="bok"></span>Plantebok</button>
@@ -68,11 +68,11 @@
 <div id="tut" hidden role="dialog" aria-live="polite"></div>
 
 <script src="spill/three.min.js"></script>
-<script src="spill/modell.js"></script>
-<script src="spill/planter.js"></script>
-<script src="spill/verden.js"></script>
-<script src="spill/figurer.js"></script>
-<script src="spill/regler.js"></script>
-<script src="spill/spill.js"></script>
+<script src="spill/modell.js?v=4"></script>
+<script src="spill/planter.js?v=4"></script>
+<script src="spill/verden.js?v=4"></script>
+<script src="spill/figurer.js?v=4"></script>
+<script src="spill/regler.js?v=4"></script>
+<script src="spill/spill.js?v=4"></script>
 </body>
 </html>

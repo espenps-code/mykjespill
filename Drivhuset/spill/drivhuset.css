@@ -14,7 +14,7 @@ svg.i{width:1.5em;height:1.5em;flex:none;display:block}
 #ui.av{opacity:0;visibility:hidden}
 #ui>*{pointer-events:auto}
 /* utsnitt fra bildearket */
-.b{display:block;width:var(--s,72px);height:var(--s,72px);background:url(../bilder/ark.webp) calc(var(--k)*-1*var(--s,72px)) calc(var(--r)*-1*var(--s,72px))/calc(6*var(--s,72px)) auto no-repeat;flex:none}
+.b{display:block;width:var(--s,72px);height:var(--s,72px);background:url(../bilder/ark2.webp) calc(var(--k)*-1*var(--s,72px)) calc(var(--r)*-1*var(--s,72px))/calc(6*var(--s,72px)) auto no-repeat;flex:none}
 
 /* topplinje */
 #topp{position:absolute;top:calc(12px + var(--t));left:calc(14px + var(--v));display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 140px);pointer-events:none}
@@ -112,6 +112,7 @@ svg.i{width:1.5em;height:1.5em;flex:none;display:block}
 .pose .foran{background:var(--pf);color:#fff;text-align:center;padding:8px 6px 0;position:relative}
 .pose .foran strong{display:block;font:400 19px/1.1 Caprasimo,serif}
 .pose .foran .b{--s:132px;margin:-2px auto 0;background-color:transparent;position:relative}
+.lokmerke{position:absolute;right:6px;bottom:6px;z-index:1;background:#fff;border-radius:50%;padding:3px;box-shadow:0 1px 5px rgba(0,0,0,.25)}.pose .foran .lokmerke .b{--s:40px;margin:0}
 .pose .rute{background:radial-gradient(circle at 50% 46%,#fff 0 56px,rgba(255,255,255,.0) 57px);}
 .pose .bak{padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
 .pose ul{list-style:none;margin:0;padding:0;font-size:15px;display:grid;gap:3px}.pose li{display:flex;gap:7px;align-items:center}.pose li svg{width:20px;height:20px;color:var(--pf)}
@@ -123,6 +124,7 @@ svg.i{width:1.5em;height:1.5em;flex:none;display:block}
 .rad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .ting{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 12px 10px 8px}.ting .b{--s:84px}.ting .ikon{width:64px;height:64px;margin:4px 6px;border-radius:50%;background:var(--glass2);display:grid;place-items:center;color:var(--furu)}.ting .ikon svg{width:36px;height:36px}
 .ting div.t{flex:1;min-width:0;line-height:1.3;font-size:15px}.ting strong{display:block;font:400 18px/1.15 Caprasimo,serif;margin-bottom:3px}.ting .knapp{flex:none;min-width:88px;min-height:46px;padding:4px 12px;font-size:16px}.ting .eid{color:var(--blad2);font-weight:700;display:flex;gap:4px;align-items:center;padding-right:6px}
+.ting.plasser{grid-column:1/-1;align-items:flex-start}.valgknapper{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}.ting .valgknapper .knapp{padding:4px 16px 4px 12px}
 .stang.liten{height:16px;margin-top:6px}
 
 /* forside */

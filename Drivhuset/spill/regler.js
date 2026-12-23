@@ -15,6 +15,8 @@ const CFG={
   prisLav:.7, prisHoy:1.4, aarstidDager:7, oppdragBonus:1.5,
   frokrav:[0,3,10,22,40],              // så mange planter må høstes før neste frøtype selges
 };
+/* løk i stedet for frø: a.lok. Løkplanter tåler kulde og vokser også på kalde dager */
+const froord=(a,n)=>a.lok?(n===1?"løk":"løker"):"frø";
 const STADIUM=["Frø","Spire","Ungplante","Voksen","Moden"];
 const NIVAA=[{n:"Vanlig",c:"#4f9a4b"},{n:"Uvanlig",c:"#1f8f9c"},{n:"Sjelden",c:"#5a6fd0"},{n:"Eksotisk",c:"#b04fb8"},{n:"Legendarisk",c:"#d98a0b"}];
 const POTTE_N={liten:"Liten",medium:"Medium",stor:"Stor"};
@@ -29,12 +31,14 @@ const VAERTREKK=[["sol","skyet","regn","regn","sol","skyet"],["sol","sol","sol",
 
 const ARTER=[
  {id:"solsikke",navn:"Solsikke",nivaa:0,potte:"liten",jord:"vanlig",vann:[40,75],lys:"sol",dager:1,fro:10,salg:35,fakta:"Unge solsikker snur seg etter sola gjennom dagen. De voksne blir stående mot øst."},
- {id:"tulipan",navn:"Tulipan",nivaa:0,potte:"liten",jord:"naering",vann:[40,75],lys:"sol",dager:1,fro:12,salg:42,fakta:"På 1600-tallet kunne én sjelden tulipanløk i Nederland koste mer enn en håndverker tjente på et år."},
+ {id:"tulipan",navn:"Tulipan",lok:true,nivaa:0,potte:"liten",jord:"naering",vann:[40,75],lys:"sol",dager:1,fro:12,salg:42,fakta:"På 1600-tallet kunne én sjelden tulipanløk i Nederland koste mer enn en håndverker tjente på et år."},
+ {id:"paaskelilje",navn:"Påskelilje",lok:true,nivaa:0,potte:"liten",jord:"vanlig",vann:[40,75],lys:"halv",dager:1,fro:11,salg:38,fakta:"Løken til påskeliljen er giftig. Derfor lar mus og rådyr den være i fred."},
  {id:"karse",navn:"Karse",nivaa:0,potte:"liten",jord:"vanlig",vann:[50,85],lys:"halv",dager:1,fro:8,salg:28,fakta:"Karse kan spises etter omtrent en uke. Den spirer til og med på fuktig bomull."},
  {id:"basilikum",navn:"Basilikum",nivaa:0,potte:"liten",jord:"naering",vann:[50,85],lys:"halv",dager:1,fro:10,salg:36,fakta:"Basilikum er i slekt med mynte og lavendel. Den elsker varme og tåler ikke frost."},
  {id:"lavendel",navn:"Lavendel",nivaa:1,potte:"medium",jord:"sand",vann:[15,50],lys:"sol",dager:2,fro:25,salg:98,fakta:"Lavendel kommer fra tørre, steinete bakker ved Middelhavet. Derfor vil den ha sandjord og lite vann."},
  {id:"kaktus",navn:"Kaktus",nivaa:1,potte:"liten",jord:"sand",vann:[0,35],lys:"sol",dager:2,fro:22,salg:88,fakta:"Piggene på en kaktus er ombygde blader. Den tykke stammen lagrer vann."},
  {id:"jordbaer",navn:"Jordbær",nivaa:1,potte:"medium",jord:"naering",vann:[50,85],lys:"sol",dager:2,fro:28,salg:115,fakta:"De små gule kornene utenpå jordbæret er de egentlige fruktene."},
+ {id:"hyasint",navn:"Hyasint",lok:true,nivaa:1,potte:"medium",jord:"sand",vann:[25,60],lys:"sol",dager:2,fro:26,salg:105,fakta:"En hyasint kan blomstre i et glass med bare vann, for løken har matpakka med seg."},
  {id:"mynte",navn:"Mynte",nivaa:1,potte:"medium",jord:"vanlig",vann:[55,90],lys:"halv",dager:1,fro:20,salg:78,fakta:"Mynte sprer seg med lange utløpere og kan ta over et helt bed."},
  {id:"orkide",navn:"Orkidé",nivaa:2,potte:"medium",jord:"kompost",vann:[35,65],lys:"halv",dager:2,fro:60,salg:235,fakta:"I naturen vokser mange orkideer oppe i trær, med røttene i løse lufta."},
  {id:"fluefanger",navn:"Fluefanger",nivaa:2,potte:"liten",jord:"sand",vann:[60,95],lys:"halv",dager:2,fro:70,salg:275,fakta:"Fella smekker igjen når et insekt rører hårene inni to ganger på kort tid."},
@@ -51,12 +55,15 @@ const KUNDER=["Nora","Emil","Fatima","Jonas","Aisha","Ola","Ingrid","Mateo","Sof
 
 let G=null;
 const erBed=i=>i>=CFG.antInne;
+/* plassene eleven selv har valgt å åpne ligger i G.aapne */
+const aapen=i=>erBed(i)||G.aapne.includes(i);
+const lukketPlass=l=>DH.PLASS.findIndex((p,i)=>!aapen(i)&&(!l||p.lys===l));
 const ALLE=CFG.antInne+CFG.antUte;
 /* feltnavnene i lagringen er de samme som i den gamle versjonen, slik at spill elevene har i gang fortsatt virker */
-function nyttSpill(){ return {v:2,coins:CFG.startMynt,day:1,slotsUnlocked:CFG.startPlasser,seeds:{solsikke:1,karse:1},slots:Array(ALLE).fill(null),dex:{},bestPrice:{},up:{autovann:false,skadedyrvakt:false,gjodsel:false,vekstlampe:false},seenIntro:false,muted:false,market:{},weather:"sol",season:0,seasonDay:0,orders:[],orderSeq:1,hostet:0,pynt:{}}; }
+function nyttSpill(){ return {v:2,coins:CFG.startMynt,day:1,slotsUnlocked:CFG.startPlasser,aapne:Array.from({length:CFG.startPlasser},(_,i)=>i),seeds:{solsikke:1,karse:1},slots:Array(ALLE).fill(null),dex:{},bestPrice:{},up:{autovann:false,skadedyrvakt:false,gjodsel:false,vekstlampe:false},seenIntro:false,muted:false,market:{},weather:"sol",season:0,seasonDay:0,orders:[],orderSeq:1,hostet:0,pynt:{}}; }
 const LAGER="drivhuset_v1";
 function lagre(){ try{ localStorage.setItem(LAGER,JSON.stringify(G)); }catch(e){} }
-function hent(){ try{ const r=localStorage.getItem(LAGER); if(!r) return false; const d=JSON.parse(r); if(!d||!Array.isArray(d.slots)) return false; G=d; const f=nyttSpill(); for(const k in f) if(!(k in G)&&k!=="v") G[k]=f[k]; while(G.slots.length<ALLE) G.slots.push(null); if(G.v!==2) oppgraderLagring(); return true; }catch(e){ return false; } }
+function hent(){ try{ const r=localStorage.getItem(LAGER); if(!r) return false; const d=JSON.parse(r); if(!d||!Array.isArray(d.slots)) return false; G=d; if(!Array.isArray(G.aapne)) G.aapne=Array.from({length:Math.min(G.slotsUnlocked||CFG.startPlasser,CFG.antInne)},(_,i)=>i); G.slotsUnlocked=G.aapne.length; const f=nyttSpill(); for(const k in f) if(!(k in G)&&k!=="v") G[k]=f[k]; while(G.slots.length<ALLE) G.slots.push(null); if(G.v!==2) oppgraderLagring(); return true; }catch(e){ return false; } }
 /* spill fra den gamle versjonen: flytt plantene til plasser med riktig lys, og gi tilgang til frø de alt har dyrket */
 function oppgraderLagring(){ const inne=G.slots.slice(0,CFG.antInne), pl=[]; for(let i=0;i<Math.min(G.slotsUnlocked,CFG.antInne);i++) pl.push(i); const ny=Array(CFG.antInne).fill(null), rest=[];
   inne.forEach(s=>{ if(!s) return; const j=pl.find(i=>!ny[i]&&DH.PLASS[i].lys===s.light); if(j!=null) ny[j]=s; else rest.push(s); }); rest.forEach(s=>{ const j=pl.find(i=>!ny[i]); if(j!=null) ny[j]=s; });
@@ -83,12 +90,12 @@ function naboer(i){ const p=DH.PLASS[i],ut=[]; for(let j=0;j<ALLE;j++){ if(j===i
 function dagenGaar(){
   G.day++; G.seasonDay=(G.seasonDay||0)+1; let nyAarstid=false; if(G.seasonDay>=CFG.aarstidDager){ G.seasonDay=0; G.season=(G.season||0)+1; nyAarstid=true; }
   trekkVaer(); trekkMarked(); const w=vaer(), r={dode:[],vokste:[],dyr:[],utlopt:0,torre:0,nyAarstid};
-  for(let i=0;i<ALLE;i++){ const s=G.slots[i]; if(!s||s.dead||(!erBed(i)&&i>=G.slotsUnlocked)) continue; const a=ART[s.species], midt=Math.round((a.vann[0]+a.vann[1])/2);
+  for(let i=0;i<ALLE;i++){ const s=G.slots[i]; if(!s||s.dead||!aapen(i)) continue; const a=ART[s.species], midt=Math.round((a.vann[0]+a.vann[1])/2);
     if(s.bed||w.regn&&s.water<midt||G.up.autovann) s.water=midt; else if(!w.regn) s.water=Math.max(0,s.water-CFG.vannTap*w.tap);
     if(!s.pest&&s.stage>0&&Math.random()<CFG.dyrSjanse*(G.up.skadedyrvakt?.5:1)){ s.pest=true; r.dyr.push(i); }
     if(!s.disease&&forVaat(s)&&Math.random()<CFG.soppSjanse) s.disease=true;
     const fe=feilOppsett(s); let sk=fe*CFG.skadeOppsett; if(!vannOK(s)) sk+=CFG.skadeVann; if(s.pest) sk+=CFG.skadeDyr; if(s.disease) sk+=CFG.skadeSopp;
-    if(!sk){ s.health=Math.min(100,s.health+CFG.helseOpp); if(w.vekst&&s.stage<4&&++s.daysInStage>=a.dager){ s.stage++; s.daysInStage=0; r.vokste.push(i); } } else s.health-=sk;
+    if(!sk){ s.health=Math.min(100,s.health+CFG.helseOpp); if((w.vekst||a.lok)&&s.stage<4&&++s.daysInStage>=a.dager){ s.stage++; s.daysInStage=0; r.vokste.push(i); } } else s.health-=sk;
     if(s.health<=0){ s.health=0; s.dead=true; r.dode.push(i); } else if(!vannOK(s)&&s.water<a.vann[0]) r.torre++; }
   const syke=[]; for(let i=0;i<ALLE;i++){ const s=G.slots[i]; if(s&&s.pest&&!s.dead) syke.push(i); }
   syke.forEach(i=>naboer(i).forEach(j=>{ const t=G.slots[j]; if(t&&!t.dead&&!t.pest&&t.stage>0&&Math.random()<CFG.dyrSpredning*(G.up.skadedyrvakt?.5:1)){ t.pest=true; r.dyr.push(j); } }));
@@ -97,7 +104,7 @@ function dagenGaar(){
   if(G.coins<16&&!G.slots.some(s=>s&&!s.dead)){ G.coins+=40; r.hjelp=true; } return r; }
 
 const UTSTYR=[
- {id:"plass",i:"potte",n:"Ny pottplass",d:"Åpner neste plass på benkene.",gjenta:true,pris:()=>plassPris(),ferdig:()=>G.slotsUnlocked>=CFG.antInne,kjop:()=>G.slotsUnlocked++},
+ {id:"plass",i:"potte",n:"Ny pottplass",d:"Velg selv hvor. Du kan også trykke rett på en stabel med tomme potter.",gjenta:true,pris:()=>plassPris(),ferdig:()=>G.slotsUnlocked>=CFG.antInne,kjop:i=>{ G.aapne.push(i); G.slotsUnlocked=G.aapne.length; }},
  {id:"vekstlampe",i:"lampe",n:"Vekstlamper",d:"Gi en plante et annet lys enn plassen har.",pris:()=>250,ferdig:()=>G.up.vekstlampe,kjop:()=>G.up.vekstlampe=true},
  {id:"skadedyrvakt",i:"skjold",n:"Insekthotell",d:"Snille insekter spiser skadedyrene. Halvparten så mange angrep.",pris:()=>400,ferdig:()=>G.up.skadedyrvakt,kjop:()=>G.up.skadedyrvakt=true},
  {id:"autovann",i:"vann",n:"Automatisk vanning",d:"Kobberrør som gir hver plante akkurat nok vann.",pris:()=>600,ferdig:()=>G.up.autovann,kjop:()=>G.up.autovann=true},
