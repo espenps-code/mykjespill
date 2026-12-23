@@ -19,6 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="Mykje spill">
 
 <link href="fonts/skrifter.css" rel="stylesheet">
+<link href="avstemning/avstemning.css" rel="stylesheet">
 <style>
 :root{
   --natt-1:#2a1a5e;
@@ -306,6 +307,9 @@ footer .juridisk{display:block;margin-top:.5em;font-size:.9em}footer .juridisk a
       <img class="maskot" src="mykje-ugle.webp" alt="Ugla, maskoten i Mykje spill">
     </div>
   </header>
+
+  <!-- Avstemningen om månedens nye spill. Rundene står i avstemning/runder.js -->
+  <section class="av" id="avstemning" aria-label="Avstemning om nytt spill" hidden></section>
 
   <div class="verktoy">
     <label class="sok">
@@ -816,5 +820,7 @@ if(!roleg){
   });
 }
 </script>
+<script src="avstemning/runder.js"></script>
+<script src="avstemning/avstemning.js"></script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+MÅNEDENS SPILL – AVSTEMNINGEN PÅ FORSIDEN
+=========================================
+
+Filer
+  runder.js       – spillene, datoene og vinneren. Den eneste fila som endres hver måned.
+  avstemning.js   – selve avstemningen
+  avstemning.css  – utseendet
+  bilder/         – ett bilde per spill, 720 x 450
+
+Prøve hvordan det ser ut (ingenting blir lagret):
+  index.html?avprove=foer     før det åpner
+  index.html?avprove=aapen    mens det er åpent
+  index.html?avprove=stemt    etter at du har stemt
+  index.html?avprove=stengt   stemmene telles
+  index.html?avprove=vinner   vinneren er kåret
+
+
+HVER MÅNED
+----------
+1. Når avstemningen har stengt: se over stemmene, og skriv id-en til
+   vinneren på «vinner» i runder.js.
+2. Legg ut spillet: kort i SPILL-lista i index.html, og lenka på «url» i runder.js.
+3. Neste avstemning: legg en ny blokk øverst i runder.js med ny id,
+   for eksempel "2027-02". De som tapte, kan være med igjen.
+
+
+REGEL I FIREBASE (prosjektet mykje-spill, Realtime Database -> Regler)
+----------------------------------------------------------------------
+Må legges inn før avstemningen åpner. Den gir én stemme per enhet, og
+stemmen kan ikke endres eller slettes etterpå.
+
+  "avstemning": {
+    "$runde": {
+      ".read": "$runde.matches(/^20[0-9][0-9]-[0-9][0-9]$/)",
+      "$kode": {
+        ".write": "$runde.matches(/^20[0-9][0-9]-[0-9][0-9]$/) && $kode.matches(/^[a-z2-7]+$/) && $kode.length === 20 && !data.exists()",
+        ".validate": "newData.hasChildren(['v','t'])",
+        "v": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]+$/) && newData.val().length <= 30" },
+        "t": { ".validate": "newData.val() === now" },
+        "$annet": { ".validate": false }
+      }
+    }
+  }
+
+
+NATTLIG RYDDING (Tavleloftet/rydding/regler.mjs og repoet tavleloftet-rydding)
+------------------------------------------------------------------------------
+VIKTIG: Ryddingen sletter alt i mykje-spill som er eldre enn 24 timer, og
+ville tatt stemmene etter et døgn uten nye. I regler.mjs, under SA_MYKJE_SPILL:
+
+  - legg 'avstemning' til i  unntatt: [...]
+  - legg til linja  { type: 'aktivitet', sti: 'avstemning', frist: 12 * MND },

@@ -28,7 +28,7 @@
   <header>
     <p class="merke">Mykje spill</p>
     <h1>Personvernerklæring</h1>
-    <p class="versjon">Versjon 1.0 · Gjelder fra 25. november 2026</p>
+    <p class="versjon">Versjon 1.1 · Gjelder fra 4. januar 2027 · Nytt: avstemningen om månedens spill</p>
   </header>
 
   <div class="kort ingress">
@@ -58,6 +58,7 @@
       <tr><td>Selve nettstedet</td><td>Ingen konto. Vertsleverandøren fører en teknisk logg med IP-adresse, tidspunkt og side.</td><td>GitHub Pages</td></tr>
       <tr><td>Spill alene, mot boten eller på én skjerm</td><td>Bare innstillinger og framgang i nettleseren på enheten, for eksempel lyd av/på og hvilke baner du har klart. Det sendes ikke til oss.</td><td>På enheten</td></tr>
       <tr><td>Spill «mot en venn» (Fire på rad, Prikk og strek, Fyrstikkspillet, Gjett hvem?, Slagskip, Straffespark, Kafeen, Pizzabutikken, Mykje Kort og Mykje Sjakk)</td><td>En tilfeldig romkode, spilltilstanden (trekk og poeng) og et valgfritt navn på inntil 12 tegn mens dere spiller. Skriv gjerne et kallenavn eller bare fornavnet.</td><td>Firebase, Belgia</td></tr>
+      <tr><td>Avstemningen om månedens spill</td><td>Hvilket spill du stemte på, tidspunktet og en tilfeldig kode som gjør at enheten bare kan stemme én gang. Ingen navn og ingen innlogging.</td><td>Firebase, Belgia. Stemmen og koden huskes også på enheten.</td></tr>
       <tr><td>Mykje Sjakk – turnering</td><td>Kallenavn og påloggingskode som læreren lager, gruppa eleven hører til, trekkene i partiene, resultater og sammenlagtliste. Ingen ekte navn. Elevens enhet får en anonym innlogging uten navn eller e-post, og læreren får en lærernøkkel i stedet for konto.</td><td>Firebase, Belgia. Den anonyme innloggingen: Firebase-innlogging (se under)</td></tr>
     </tbody>
   </table>
@@ -72,6 +73,7 @@
     <tbody>
       <tr><td>Teknisk logg på nettstedet</td><td>Drift, feilsøking og sikkerhet</td><td>Art. 6 nr. 1 bokstav f – berettiget interesse</td></tr>
       <tr><td>Spill «mot en venn»</td><td>Koble to spillere sammen og holde spillet i gang</td><td>Art. 6 nr. 1 bokstav f – berettiget interesse (at spillet du har startet, virker)</td></tr>
+      <tr><td>Avstemningen om månedens spill</td><td>Telle stemmene og hindre at samme enhet stemmer flere ganger</td><td>Art. 6 nr. 1 bokstav f – berettiget interesse</td></tr>
       <tr><td>Elevdata i undervisningen</td><td>Gjennomføre turneringen eller opplegget</td><td>Skolens grunnlag, normalt art. 6 nr. 1 bokstav e, jf. opplæringslova. Skolen avgjør dette.</td></tr>
     </tbody>
   </table>
@@ -82,7 +84,7 @@
   <table>
     <thead><tr><th>Leverandør</th><th>Hva de gjør</th><th>Hvor</th></tr></thead>
     <tbody>
-      <tr><td>Google Ireland Ltd. (Firebase)</td><td>Databasen for spill «mot en venn» og sjakkturneringer</td><td>EU: Belgia (europe-west1)</td></tr>
+      <tr><td>Google Ireland Ltd. (Firebase)</td><td>Databasen for spill «mot en venn», avstemningen og sjakkturneringer</td><td>EU: Belgia (europe-west1)</td></tr>
       <tr><td>Google (Firebase Authentication)</td><td>Anonym innlogging i sjakkturneringene</td><td>Globalt, med EU-kommisjonens standardkontrakter og Googles databehandlervilkår</td></tr>
       <tr><td>GitHub, Inc. (GitHub Pages og Actions)</td><td>Leverer nettsidene og kjører den nattlige slettingen</td><td>USA, med grunnlag i EU–US Data Privacy Framework og EU-kommisjonens standardkontrakter</td></tr>
       <tr><td>jsDelivr, unpkg og cdnjs (Cloudflare)</td><td>Programbiblioteker, for eksempel 3D-grafikk og Firebase. De ser IP-adressen din når siden lastes.</td><td>Globalt</td></tr>
@@ -93,12 +95,13 @@
   <p>Skriftene ligger på vår egen server, så ingenting hentes fra Google Fonts. Vi deler ikke opplysninger med andre, med mindre loven krever det.</p>
 
   <h2>Hvor lenge lagres opplysningene?</h2>
-  <p>Et skript sletter gamle rom, turneringer og kontoer automatisk hver natt.</p>
+  <p>Et skript sletter gamle rom, avstemninger, turneringer og kontoer automatisk hver natt.</p>
   <div class="tabell-wrap">
   <table>
     <thead><tr><th>Opplysninger</th><th>Slettes</th></tr></thead>
     <tbody>
       <tr><td>Rom i spill «mot en venn», med navn og spilltilstand</td><td>24 timer etter at rommet ble laget</td></tr>
+      <tr><td>Stemmer i avstemningen om månedens spill</td><td>12 måneder etter siste stemme i avstemningen</td></tr>
       <tr><td>Sjakkturneringer: serier med kallenavn, koder, partier og resultater</td><td>Når læreren sletter serien, og senest 12 måneder etter siste aktivitet</td></tr>
       <tr><td>Anonyme kontoer fra sjakkturneringene</td><td>12 måneder etter siste innlogging</td></tr>
       <tr><td>Innstillinger og framgang i nettleseren</td><td>Når du tømmer nettleserdataene på enheten. Vi har ikke tilgang til dem.</td></tr>
