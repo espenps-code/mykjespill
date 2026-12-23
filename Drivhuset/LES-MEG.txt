@@ -1,0 +1,29 @@
+DRIVHUSET
+=========
+Åpne drivhuset-voxel.html for å spille. (Filnavnet er beholdt fra den
+gamle versjonen, slik at kortet på forsiden og gamle lenker virker.)
+
+Filer
+  drivhuset-voxel.html    siden
+  spill/regler.js         priser, planter, fakta, vær, oppdrag og utstyr
+  spill/spill.js          kamera, trykk, menyer, omvisning og lyd
+  spill/verden.js         drivhuset, hagen, lyset, været og årstidene
+  spill/planter.js        de 17 plantene i fem stadier, og pottene
+  spill/figurer.js        gartneren, kundene, katten og pynten
+  spill/modell.js         verktøyene 3D-modellene bygges med
+  spill/drivhuset.css     utseendet
+  spill/three.min.js      3D-motoren (three.js, MIT-lisens)
+  spill/caprasimo.woff2   overskriftsskriften (SIL Open Font License)
+  bilder/ark.webp         små bilder av plantene til menyene
+  ../deling/drivhuset.jpg bildet som vises når lenka deles
+
+Ingenting hentes fra andre nettsteder. Spillet lagres bare i nettleseren
+på enheten, under samme navn som før (drivhuset_v1), så elever som har et
+spill i gang, kan fortsette.
+
+Vil du gjøre spillet lettere eller vanskeligere, står tallene i CFG øverst
+i regler.js. Prisen på pynt står i DH.PYNT i figurer.js.
+Går det tregt på en gammel maskin: legg ?lav bak adressen.
+
+Assets/ og drivhuset.html hører til de gamle versjonene og brukes ikke her.
+Den forrige versjonen ligger også i ../backups/.
